@@ -1,5 +1,6 @@
 /* acconfig.h
    This file is in the public domain.
+   $Id: acconfig.h,v 1.3 1998/12/06 22:04:03 karl Exp $
 
    Descriptive text for the C preprocessor macros that
    the distributed Autoconf macros can define.
@@ -16,6 +17,9 @@
 
 @TOP@
 
+/* Define to 1 if including sys/ioctl.h is needed to get TIOCGWINSZ. */
+#undef GWINSZ_IN_SYS_IOCTL
+
 /* Define to 1 if NLS is requested.  */
 #undef ENABLE_NLS
 
@@ -31,24 +35,13 @@
 /* Define as 1 if you have the stpcpy function.  */
 #undef HAVE_STPCPY
 
-/* Define as 1 if you have the getopt.h header.  */
-#undef HAVE_GETOPT_H
-
 /* Define to the name of the distribution.  */
 #undef PACKAGE
 
 /* Define to the version of the distribution.  */
 #undef VERSION
 
-/* Enable AmigaGuide.  */
-#undef ENABLE_AMIGAGUIDE
-
 @BOTTOM@
-
-/* For gettext (NLS) */
-#include <libintl.h>
-#define _(String) gettext (String)
-#define N_(String) (String)
 
 
 /* Leave that blank line there!!  Autoheader needs it.
