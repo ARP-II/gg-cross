@@ -32,8 +32,6 @@ BEGIN {
 
 	Gate::print_libproto($sfd, $prototype);
 	print ";\n\n";
-	print "$prototype->{return}\n";
-	print "$gateprefix$prototype->{funcname}(void)\n";
     }
     
     sub function_start {
@@ -42,6 +40,8 @@ BEGIN {
 	my $prototype = $params{'prototype'};
 	my $sfd       = $self->{SFD};
 
+	print "$prototype->{return}\n";
+	print "$gateprefix$prototype->{funcname}(void)\n";
 	print "{\n";
     }
 
