@@ -1,9 +1,8 @@
-## version $VER: FlexCat.catalog 2.2 (12.04.99) © Vit Sindlar, ATO-CZ
-## language √e”tina
+## version $VER: FlexCat.catalog 2.2 ($TODAY) © 1999 Frederico Borges <faborg@usa.net>
+## language portuguÍs
 ## codeset 0
 ;
-;#language english
-;#version 2
+## chunk ANNO translation by Frederico Borges <faborg@usa.net> and Alexandre Gabriel <chryse@mail.telepac.pt> / ATO
 ;
 ;
 ;   FlexCat 2.2
@@ -32,287 +31,276 @@
 ;   is used for.
 ;
 ;
+;
 ;   Error message: Out of memory.
 msgMemoryError
-Nedostatek pam≈ti!
+N„o foi possÌvel reservar memÛria suficiente!
 ;Out of memory!
 ;
 ;   Warning message; must contain one %s (file), one %d (line number)
 ;   DON'T EAT THE TRAILING SPACE HERE!
 msgWarning
-%s, “¡dek %d; upozorn≈n…: \
-
-;%s, Line %d; warning: \
+Aviso: %s, linha %d :\n
+;%s, Line %d; warning: 
 ;
 ;
 ;   Warning message: Expected hex character.
 msgExpectedHex
-O√ek¡v¡n ”estn¡ctkovŸ znak (jeden z [0-9a-fA-F]).
+Caracter HEX esperado (um de entre [[0-9a-fA-F]).
 ;Expected hex character (one of [0-9a-fA-F]).
 ;
 ;   Warning message: Expected octal character.
 msgExpectedOctal
-O√ek¡v¡n osmi√kovŸ znak (jeden z [0-7]).
+Caracter OCTAL esperado (um de entre [0-7]).
 ;Expected octal character (one of [0-7]).
 ;
 ;   Error message: Cannot open catalog description; must contain one %s
 ;   (file name)
 msgNoCatalogDescription
-Nelze otev“…t soubor s popisem katalogu %s.
+∑ N„o foi possÌvel abrir descriÁ„o do cat·logo '%s'.
 ;Cannot open catalog description %s.
 ;
 ;   Warning message: Too much Lengthbytes; must contain one %d (maximum).
 msgNoLengthBytes
-LengthBytes > %d (sizeof long) nen… povolena.
+∑ Tamanho em bytes > %d
 ;LengthBytes > %d (sizeof long) not possible.
 ;
 ;   Warning message: Unknown catalog description command.
 msgUnknownCDCommand
-Nezn¡mŸ p“…kaz v souboru s popisem katalogu
+∑ Comando de descriÁ„o de cat·logo desconhecido.
 ;Unknown catalog description command
 ;
 ;   Warning message: Unexpected blank.
 msgUnexpectedBlanks
-Neo√ek¡van◊ pr¡zdn◊ znaky.
+∑ Caracteres em branco inesperados.
 ;Unexpected blanks.
 ;
 ;   Warning message: Identifier expected.
 msgNoIdentifier
-Chyb… identifik¡tor.
+∑ Falta o identificador.
 ;Missing identifier.
 ;
 ;   Warning message: '(' expected.
 msgNoLeadingBracket
-Chyb… '('.
+∑ Falta '('.
 ;Missing '('.
 ;
 ;   Warning message: Identifier number redeclared.
 msgDoubleID
-ID √…slo pou⁄ito dvakr¡t.
+∑ N˙mero de identificaÁ„o usado mais que uma vez.
 ;ID number used twice.
 ;
 ;   Warning message: Identifier redeclared.
 msgDoubleIdentifier
-Identifik¡tor znovu nadefinov¡n.
+∑ Identificador redeclarado.
 ;Identifier redeclared.
 ;
 ;   Warning message: '/' expected (MinLen).
 msgNoMinLen
-O√ek¡v¡no MinLen (znak '/').
+∑ IndicaÁ„o do comprimento mÌnimo do texto esperado (caracter '/').
 ;Expected MinLen (character '/').
 ;
 ;   Warning message: '/' expected (MaxLen).
 msgNoMaxLen
-O√ek¡v¡no MaxLen (znak '/').
+∑ IndicaÁ„o do comprimento m·ximo do texto esperado (caracter '/').
 ;Expected MaxLen (character '/').
 ;
 ;   Warning message: ')' expected.
 msgNoTrailingBracket
-O√ek¡v¡no ')'.
+∑ Caracter ')' esperado.
 ;Expected ')'.
 ;
 ;   Warning message: Extra characters
 msgExtraCharacters
-Na konci “¡dku jsou znaky nav…c.
+∑ Caracteres extra no fim da linha.
 ;Extra characters at the end of the line.
 ;
 ;   Warning message: Missing catalog string
 msgNoString
-Neo√ek¡van◊ zakon√en… souboru (chyb… “et≈zec catalog).
+∑ Fim do ficheiro inesperado (falta conjunto de caracteres do cat·logo).
 ;Unexpected end of file (missing catalog string).
 ;
 ;   Warning message: String too short.
 msgShortString
-Úet≈zec je p“…li” kr¡tkŸ.
+∑ Conjunto de caracteres demasiado curto.
 ;String too short.
 ;
 ;   Warning message: String too long.
 msgLongString
-Úet≈zec je p“…li” dlouhŸ.
+∑ Conjunto de caracteres muito longo.
 ;String too long.
 ;
 ;   Error message: No catalog translation file; must contain one %s (file
 ;   name).
 msgNoCatalogTranslation
-Nelze otev“…t soubor s p“ekladem katalogu %s.
+∑ N„o foi possÌvel abrir o ficheiro de traduÁ„o do cat·logo (%s).
 ;Cannot open catalog translation file %s.
 ;
 ;   Warning message: Missing catalog translation command.
 msgNoCTCommand
-V souboru s p“ekladem katalogu chyb… p“…kaz. (O√ek¡v¡n druhŸ '#'.)
+∑ Falta comando de traduÁ„o do cat·logo. (segundo '#' esperado)
 ;Missing catalog translation command. (Expected second '#'.)
 ;
 ;   Warning message: Unknown catalog translation command.
 msgUnknownCTCommand
-Nezn¡mŸ p“…kaz v souboru s p“ekladem.
+∑ Comando de traduÁ„o do cat·logo desconhecido.
 ;Unknown catalog translation command.
 ;
 ;   Error message: Missing catalog translation version.
 msgNoCTVersion
-Chyb… “et≈zec s verz…; pou⁄ijte buƒ ##version\n\
-nebo ##rcsid a ##name.
+∑ Falta vers„o de traduÁ„o do cat·logo; Use '##version' OU '##rcsid' e '##name'.
 ;Missing catalog translation version; use either ##version\n\
 ;or ##rcsid and ##name.
 ;
 ;   Error message: Missing catalog translation language.
 msgNoCTLanguage
-Chyb… “et≈zec s volbou jazyka; pou⁄ijte ##language.
+∑ Falta linguagem de traduÁ„o do cat·logo; Use '##language'.
 ;Missing catalog translation language.
 ;
 ;   Error message: Cannot open catalog file. Must contain one %s (file name).
 msgNoCatalog
-Nelze otev“…t katalog: %s.
+∑ N„o foi possÌvel abrir o ficheiro de cat·logo '%s'.
 ;Cannot open catalog file %s.
 ;
 ;   Error message: Cannot create catalog translation file. Must contain
 ;   one %s (file name).
 msgNoNewCTFile
-Nelze vytvo“it soubor s p“ekladem katalogu %s.
+∑ N„o foi possÌvel criar ficheiro de traduÁ„o do cat·logo (%s).
 ;Cannot create catalog translation file %s.
 ;
 ;   Warning message: Unknown identifier. Must contain one %s (identifier).
 msgUnknownIdentifier
-%s chyb… v souboru s popisem katalogu.
+∑ Falta '%s' no ficheiro de descriÁ„o do cat·logo.
 ;%s missing in catalog description.
-;
 ;   Error message: No source description file. Must contain one %s (file
 ;   name).
 msgNoSourceDescription
-Nelze otev“…t soubor s popisem katalogu %s.
+∑ N„o foi possÌvel abrir ficheiro de descriÁ„o do cÛdigo fonte (%s).
 ;Cannot open source description file %s.
 ;
 ;   Error message: No source file. Must contain one %s (file name).
 msgNoSource
-Nelze otev“…t zdrojovŸ soubor %s.
+∑ N„o foi possÌvel abrir ficheiro de cÛdigo fonte (%s).
 ;Cannot open source file %s.
 ;
 ;   Warning message: Unknown string type
 msgUnknownStringType
-Nezn¡mŸ typ “et≈zce.
+∑ Tipo de conjunto de caracteres desconhecido.
 ;Unknown string type.
 ;
 ;   Warning message: Missing trailing ')' in %(..).
 msgNoTerminateBracket
-Neo√ek¡vanŸ konec “¡dku. (Chyb… ')')
+∑ Fim de linha inesperado. (Falta ')')
 ;Unexpected end of line. (Missing ')')
 ;
 ;   Usage message
 msgUsage
-  CDFILE        Soubor s popisem katalogu\n\
-  CTFILE        Soubor s p“ekladem katalogu\n\
-  CATALOG       VŸslednŸ katalog\n\
-  NEWCTFILE     Soubor s popisem katalogu, kterŸ bude vytvo“en\n\
-  SOURCES       Zdrojov◊ texty, kter◊ bodou vytvo“eny; mus… bŸt n≈co jako\n\
-                sfile=sdfile, kde sfile je zdrojovŸ text a sdfile je\n\
-                zdrojovŸ text souboru s popisem katalogu\n\
-  WARNCTGAPS    UpozorŒuje na chyb≈j…c… znaky v souboru CT\n\
-  NOOPTIM       Zak¡⁄e prov¡d≈n… optimalizace katalogu\n\
-  FILL          Pou⁄ije texty ze souboru CD tam, kde chyb… p“eklad\n\
-  FLUSH         Vypr¡zdn… pam≈‘ po kompilaci katalogu\n\
-  NOBEEP        Potla√… DisplayBeep() p“i chybovŸch hl¡”en…ch\n\
-  QUIET         Potla√… upozorn≈n… na chyby
-;  CDFILE        Catalog description file to scan\n\
-;  CTFILE        Catalog translation file to scan\n\
-;  CATALOG       Catalog file to create\n\
-;  NEWCTFILE     Catalog translation file to create\n\
-;  SOURCES       Sources to create; must be something like sfile=sdfile,\n\
+    CDFILE        Ficheiro de descriÁ„o do cat·logo a ler.\n\
+    CTFILE        Ficheiro de traduÁ„o do cat·logo a ler.\n\
+    CATALOG       Cat·logo a criar.\n\
+    NEWCTFILE     Ficheiro de traduÁ„o do cat·logo a criar.\n\
+    SOURCES       CÛdigo fonte a criar; Ter· que ser qualquer coisa como\n\
+                  sfile=sdfile, onde sfile È um ficheiro de cÛdigo fonte,\n\
+                  e sdfile È o ficheiro de descriÁ„o do cÛdigo fonte.\n\
+    WARNCTGAPS    Avisar quando faltam sÌmbolos no ficheiro de traduÁ„o.\n\
+    NOOPTIM       N„o saltar conjuntos de caracteres n„o alterados\n\
+                  (iguais em #?.cd e #?.ct)\n\
+    FILL          Usar texto do ficheiro de descriÁ„o (.cd) caso falte a\n\
+                  traduÁ„o no ficheiro de traduÁ„o (.ct)\n\
+    FLUSH         Limpar a memÛria quando o cat·logo È escrito\n\
+    NOBEEP        Suprimir sinal sonoro nas mensagems de erro e avisos\n\
+    QUIET         N„o mostrar mensagens de aviso.
+;    CDFILE      Catalog description file to scan.\n\
+;    CTFILE      Catalog translation file to scan.\n\
+;    CATALOG     Catalog file to create.\n\
+;    NEWCTFILE   Catalog translation file to create.\n\
+;    SOURCES     Sources to create; must be something like sfile=sdfile,\n\
 ;                where sfile is a sourcefile and sdfile is a source\n\
-;                description file\n\
-;  WARNCTGAPS    Warn symbols missing in CT file\n\
-;  NOOPTIM       Do not skip unchanged strings (equal in both #?.cd and #?.ct)\n\
-;  FILL          Use descriptor texts if translation are missing\n\
-;  FLUSH         Flush memory when catalog is written\n\
-;  NOBEEP        Suppress DisplayBeep()'s on error and warnings\n\
-;  QUIET         Suppress warning messages
-;
-;   Error message: No catalog translation argument
+;                description file.\n\
+;    WARNCTGAPS  Warn symbols missing in CT file.\n\
+;    NOOPTIM     Do not skip unchanged strings (equal in both #?.cd and #?.ct)\n\
+;    FILL        Use descriptor texts if translation are missing\n\
+;    FLUSH       Flush memory when catalog is written\n\
+;    NOBEEP      Suppress DisplayBeep()'s on error and warnings\n\
+;    QUIET       Suppress warning messages
 msgNoCTArgument
-P“i vytv¡“en… katalogu je nutn◊ m…t jako parametr soubor s p“ekladem katalogu.\n
+A criaÁ„o de um cat·logo requer um ficheiro de traduÁ„o\n\
+do cat·logo como argumento.\n\n
 ;Creating a catalog needs a catalog translation file as argument.\n
 ;
 ;   Warning message: No binary characters.
 msgNoBinChars
-Bin¡rn… znaky v “et≈zci typu None.
+∑ Caracteres bin·rios no tipo de conjunto de caracteres: Nenhum.
 ;Binary characters in stringtype None.
 ;
 ;   Warning message: Gap in CT file.
 msgCTGap
-ID %s chyb… v souboru CT.
+∑ Falta identificador '%s' no ficheiro de traduÁ„o do cat·logo.
 ;ID %s missing in CT file.
 ;
 ;   Warning: Catalog language declared twice
 msgDoubleCTLanguage
-Úet≈zec s volbou jazyka je v katalogu dvakr¡t.
+∑ Linguagem do cat·logo declarada mais que uma vez.
 ;Catalog language declared twice.
 ;
 ;   Warning: Catalog version declared twice
 msgDoubleCTVersion
-Úet≈zec s verz… je v katalogu dvakr¡t.
+∑ Vers„o do cat·logo declarado mais que uma vez.
 ;Catalog version declared twice.
 ;
 ;   Warning: Wrong Rcs ID
 msgWrongRcsId
-Neplatn◊ rcs ID (mus… bŸt n≈co jako\n\
-'$Date: 2003/05/05 20:47:40 $ $Revision: 1.1.1.1 $')
+∑RCS ID incorrecta (tem que ser semelhante a\n\
+'$Date: 1999/08/18 14:32:42 $ $Revision: 1.1.1.1 $'
 ;Incorrect rcs ID (must be similar to\n\
-;'$Date: 2003/05/05 20:47:40 $ $Revision: 1.1.1.1 $')
-;
-;
-; NEW IN 1.9
+;'$Date: 1999/08/18 14:32:42 $ $Revision: 1.1.1.1 $')
 ;
 msgUsageHead
-Pou⁄it…
+Modo de emprego
 ;Usage
 ;
 msgPrefsError
-Chyba p“i zpracov¡n… prom≈nn◊ FlexCat.prefs, budou pou⁄ity z¡kladn… hodnoty.\n\
-Ûablona pro nastaven…: \
-
+Erro a processar a vari·vel Flexcat.prefs, voltando ‡s preferÍncias\n\
+prÈ-definidas. Modo de utilizaÁ„o das preferÍncias: \n
 ;Error processing FlexCat.prefs variable, falling back to defauls.\n\
 ;Preferences template: \
 ;
 ;
-;
 ; NEW IN 2.0
-;
-; NOTE: This string is concatenated with msgUsage, so make sure you
-;       indented it the same way etc. And DON'T MISS trailing LF here!
-;       Type FLEXCAT and check how it looks.
 ;
 msgUsage_2
-  NOLANGTOLOWER Zabr¡n… p“evodu n¡zvu #language na mal¡ p…smena\n\
-  NOBUFFEREDIO  Vypne z¡sobn…ky pro V/V operace\n\
-  MODIFIED      Vytvo“… katalog pouze tehdy, byly-li zm≈n≈ny soubory #?.c(d|t)\n
-;  NOLANGTOLOWER Prevents #language name from being lowercased\n\
-;  NOBUFFEREDIO  Disables IO buffers\n\
-;  MODIFIED      Creates the catalog only when #?.c(d|t) files were changed\n
-;
-;
-;
-; NEW IN 2.0
+    NOLANGTOLOWER Impede que o nome da lÌngua (#language) esteja em min˙sculas\n\
+    NOBUFFEREDIO  Desliga os buffers de Entrada/Saida\n\
+    MODIFIED      SÛ cria o cat·logo caso os ficheiros #?.c(d|t) tenham\n\
+                  sido alterados\n
+;    NOLANGTOLOWER Prevents #language name from being lowercased\n\
+;    NOBUFFEREDIO  Disables IO buffers\n\
+;    MODIFIED      Creates the catalog only when #?.c(d|t) files were changed\n
 ;
 msgUpToDate
-Soubor %s ji⁄ je aktualizovanŸ
+O ficheiro %s j· est· actualizado
 ;File %s is up to date
 ;
 msgCantCheckDate
-Nelze na√…st datum souboru %s
+N„o È possÌvel obter a data do ficheiro %s
 ;Cannot get the datestamp of %s
-;
 ;
 ; NEW IN 2.2
 ;
 msgUsage_3
-  COPYMSGNEW    Zapne vkl¡d¡n… zna√ky **NEW** p“i aktualizaci souboru #?.ct\n\
-  OLDMSGNEW     Pou⁄…v¡-li starŸ soubor #?.ct jinou zna√ku, uveƒte ji zde
+    COPYMSGNEW    Quando È feita uma actualizaÁ„o do ficheiro #?.ct, esta\n\
+                  opÁ„o liga a colocaÁ„o da palavra "**NEW**" a marcar o\n\
+                  texto novo, tornando mais f·cil para o tradutor achar o\n\
+                  texto novo a traduzir.\n\
+    OLDMSGNEW     Esta opÁ„o permite ao utilizador especificar um marcador\n\
+                  alternativo em vez da palavra "**NEW**".
 ;  COPYMSGNEW    Turns on copying **NEW** markers while updating #?.ct file\n\
 ;  OLDMSGNEW     If old #?.ct file is using other marker, specify it here
 ;
 msgTrailingEllipsis
-P vodn… “et≈zec obsahuje z¡vorky (...)
+O texto original tem uma elipse no fim (...)
 ;Original string has a trailing ellipsis (...)
 ;
 msgTrailingSpaces
-P vodn… “et≈zec obsahuje mezery
+O texto original tem espaÁos no fim
 ;Original string has a trailing spaces
-;

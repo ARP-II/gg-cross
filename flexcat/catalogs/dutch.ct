@@ -1,220 +1,185 @@
-## version $VER: FlexCat.ct 2.2 ($TODAY)
-## language italiano
+## version $VER: FlexCat.catalog 2.2 (16.03.1998)
+## language nederlands
 ## codeset 0
-;
-## chunk ANNO translated by Luca Nora <ln546991@silab.dsi.unimi.it> proofread by Giovanni Addabbo <gaddabbo@imar.net>
-;#language english
-;#version 2
-;
-;
-;   FlexCat 2.0
-;
-;
-;   FlexCat:                 The flexible catalog generator
-;   Copyright (C) 1993-1998  Jochen Wiedmann and Marcin Orlowski
-;
-;   The following defines a sequence of strings. Each definition looks as
-;   follows:
-;
-;   MSG_STRING_NAME (num/minlen/maxlen)
-;   text
-;
-;   where:
-;
-;   MSG_STRING_NAME is the name of the macro-definition, that will be used
-;                   to get the string.
-;   num             is the number, which MSG_STRING_NAME will stand for
-;   minlen          is the minimum length of "text" (this may be missing)
-;   maxlen          is the maximum length of "text" (this may be missing
-;                   too)
-;   text            is the text, the string will contain
-;
-;   Each definition is preceded by a remark, which tells what the string
-;   is used for.
-;
-;
 ;   Error message: Out of memory.
 msgMemoryError
-Memoria insufficiente!
+Onvoldoende geheugen!
 ;Out of memory!
 ;
 ;   Warning message; must contain one %s (file), one %d (line number)
 ;   DON'T EAT THE TRAILING SPACE HERE!
 msgWarning
-Attenzione! File "%s", linea %d\n
+%s, regel %d; waarschuwing: 
 ;%s, Line %d; warning: \
 ;
 ;
 ;   Warning message: Expected hex character.
 msgExpectedHex
-atteso carattere esadecimale (compreso tra [0-9a-fA-F]).
+Verwachtte hex karakter (één uit [0-9a-fA-F]).
 ;Expected hex character (one of [0-9a-fA-F]).
 ;
 ;   Warning message: Expected octal character.
 msgExpectedOctal
-atteso carattere ottale (compreso tra [0-7]).
+Verwachtte octaal karakter (één uit [0-7]).
 ;Expected octal character (one of [0-7]).
 ;
 ;   Error message: Cannot open catalog description; must contain one %s
 ;   (file name)
 msgNoCatalogDescription
-Non posso aprire il file descrizione "%s".
+Kan de catalogusbeschrijving %s niet openen.
 ;Cannot open catalog description %s.
 ;
 ;   Warning message: Too much Lengthbytes; must contain one %d (maximum).
 msgNoLengthBytes
-LengthBytes > %d (sizeof long) non è consentito.
+Aantal Bytes > %d (sizeof long) is onmogelijk.
 ;LengthBytes > %d (sizeof long) not possible.
 ;
 ;   Warning message: Unknown catalog description command.
 msgUnknownCDCommand
-comando sconosciuto nel file descrizione
+Onbekend catalogusbeschrijvingscommando
 ;Unknown catalog description command
 ;
 ;   Warning message: Unexpected blank.
 msgUnexpectedBlanks
-spazi inattesi.
+Onverwachte spaties.
 ;Unexpected blanks.
 ;
 ;   Warning message: Identifier expected.
 msgNoIdentifier
-manca identificatore.
+Identifier ontbreekt.
 ;Missing identifier.
 ;
 ;   Warning message: '(' expected.
 msgNoLeadingBracket
-manca '('.
+'(' ontbreekt.
 ;Missing '('.
 ;
 ;   Warning message: Identifier number redeclared.
 msgDoubleID
-numero ID usato due volte.
+ID nummer dubbel gebruikt.
 ;ID number used twice.
 ;
 ;   Warning message: Identifier redeclared.
 msgDoubleIdentifier
-identificatore specificato più volte.
+Identifier opnieuw gedeclareerd.
 ;Identifier redeclared.
 ;
 ;   Warning message: '/' expected (MinLen).
 msgNoMinLen
-atteso MinLen (carattere '/').
+Verwachtte MinLen (karakter '/').
 ;Expected MinLen (character '/').
 ;
 ;   Warning message: '/' expected (MaxLen).
 msgNoMaxLen
-atteso MaxLen (carattere '/').
+Verwachtte MaxLen (karakter '/').
 ;Expected MaxLen (character '/').
 ;
 ;   Warning message: ')' expected.
 msgNoTrailingBracket
-manca ')'.
+Verwachtte ')'.
 ;Expected ')'.
 ;
 ;   Warning message: Extra characters
 msgExtraCharacters
-caratteri in eccesso a fine linea.
+Extra karakters aan het einde van de regel.
 ;Extra characters at the end of the line.
 ;
 ;   Warning message: Missing catalog string
 msgNoString
-inattesa fine del file (manca stringa catalog).
+Onverwacht eind van het bestand (ontbrekende catalogusregel).
 ;Unexpected end of file (missing catalog string).
 ;
 ;   Warning message: String too short.
 msgShortString
-stringa troppo corta.
+Regel te kort.
 ;String too short.
 ;
 ;   Warning message: String too long.
 msgLongString
-stringa troppo lunga.
+Regel te lang.
 ;String too long.
 ;
 ;   Error message: No catalog translation file; must contain one %s (file
 ;   name).
 msgNoCatalogTranslation
-Non posso aprire il file traduzione\n\
-"%s".
+Vertalingsbestand %s kan niet geopend worden.
 ;Cannot open catalog translation file %s.
 ;
 ;   Warning message: Missing catalog translation command.
 msgNoCTCommand
-manca un comando nel file traduzione.\n\
-(atteso un secondo '#'.)
+Catalogusvertalingscommando ontbreekt. (Verwachtte tweede '#'.)
 ;Missing catalog translation command. (Expected second '#'.)
 ;
 ;   Warning message: Unknown catalog translation command.
 msgUnknownCTCommand
-comando sconosciuto nel file traduzione.
+Onbekend catalogusvertalingscommando.
 ;Unknown catalog translation command.
 ;
 ;   Error message: Missing catalog translation version.
 msgNoCTVersion
-manca il n° di versione nel file traduzione;\n\
-usa ##version o ##rcsid e ##name.
+Catalogusvertalingsversie ontbreekt; gebruik ofwel ##version\n\
+of ##rcsid en ##name.
 ;Missing catalog translation version; use either ##version\n\
 ;or ##rcsid and ##name.
 ;
 ;   Error message: Missing catalog translation language.
 msgNoCTLanguage
-manca l'indicazione della lingua nel file traduzione.
+Taal catalogusvertaling ontbreekt.
 ;Missing catalog translation language.
 ;
 ;   Error message: Cannot open catalog file. Must contain one %s (file name).
 msgNoCatalog
-Non posso aprire il file catalog "%s".
+Kan catalogusbestand %s niet openen.
 ;Cannot open catalog file %s.
 ;
 ;   Error message: Cannot create catalog translation file. Must contain
 ;   one %s (file name).
 msgNoNewCTFile
-Non posso creare il file traduzione "%s".
+Kan catalogusvertalingsbestand %s niet creëren.
 ;Cannot create catalog translation file %s.
 ;
 ;   Warning message: Unknown identifier. Must contain one %s (identifier).
 msgUnknownIdentifier
-manca %s nel file descrizione.
+%s ontbreekt in catalogusbeschrijving.
 ;%s missing in catalog description.
 ;
 ;   Error message: No source description file. Must contain one %s (file
 ;   name).
 msgNoSourceDescription
-Non posso aprire il file descrizione sorgente\n\
-"%s".
+Kan bronbeschrijvingsbestand %s niet openen.
 ;Cannot open source description file %s.
 ;
 ;   Error message: No source file. Must contain one %s (file name).
 msgNoSource
-Non posso aprire il file sorgente\n\
-%s.
+Kan bronbestand %s niet openen.
 ;Cannot open source file %s.
 ;
 ;   Warning message: Unknown string type
 msgUnknownStringType
-tipo stringa sconosciuto.
+Onbekend regeltype.
 ;Unknown string type.
 ;
 ;   Warning message: Missing trailing ')' in %(..).
 msgNoTerminateBracket
-fine linea inattesa. (manca ')')
+Onverwacht einde van regel. (')' ontbreekt)
 ;Unexpected end of line. (Missing ')')
 ;
 ;   Usage message
 msgUsage
-    CDFILE         File descrizione da analizzare.\n\
-    CTFILE         File traduzione da analizzare.\n\
-    CATALOG        File catalog da creare.\n\
-    NEWCTFILE      File traduzione da creare.\n\
-    SOURCES        Sorgenti da creare; devono seguire la forma sfile=sdfile,\n\
-                   dove sfile è un file sorgente e sdfile è un file descrizione\n\
-                   sorgente.\n\
-    WARNCTGAPS     Avverte in caso di simboli mancanti nel file CT.\n\
-    NOOPTIM        Non scarta le stringhe inalterate (uguali in #?.cd e #?.ct)\n\
-    FILL           Usa i testi dal file descrizione se manca la traduzione\n\
-    FLUSH          Rimuove i catalog non usati presenti in memoria\n\
-    NOBEEP         Elimina il DisplayBeep() in caso di errori o avvertimenti\n\
-    QUIET          Sopprime i messaggi di avvertimento.
+    CDFILE        Te scannen catalogusbeschrijvingsbestand\n\
+    CTFILE        Te scannen catalogusvertalingsbestand\n\
+    CATALOG       Te creëren catalogusbestand\n\
+    NEWCTFILE     Te creëren catalogusvertalingsbestand\n\
+    SOURCES       Te creëren bronbestanden; moet zoiets zijn als\n\
+                  bron=beschrijving,\n\
+                  waar bron een bronbestand is en beschrijving een\n\
+                  bronbeschrijvingsbestand\n\
+    WARNCTGAPS    Waarschuw voor ontbrekende symbolen in CT bestand\n\
+    NOOPTIM       Sla onveranderde regels (in #?.cd en #?.ct) niet over\n\
+    FILL          Gebruik beschrijvingsteksten indien vertaling afwezig is\n\
+    FLUSH         Spoel geheugen leeg na het schrijven van catalogus\n\
+    NOBEEP        Onderdruk DisplayBeep()'s bij fouten en waarschuwingen\n\
+    QUIET         Onderdruk waarschuwingen
 ;  CDFILE        Catalog description file to scan\n\
 ;  CTFILE        Catalog translation file to scan\n\
 ;  CATALOG       Catalog file to create\n\
@@ -231,51 +196,47 @@ msgUsage
 ;
 ;   Error message: No catalog translation argument
 msgNoCTArgument
-La creazione di un catalog richiede\n\
-un file traduzione come argomento
+Het creëren van een catalogus benodigt een catalogusvertalingsbestand als argument.\n\
+
 ;Creating a catalog needs a catalog translation file as argument.\n
 ;
 ;   Warning message: No binary characters.
 msgNoBinChars
-non ci sono caratteri binari in stringtype
+Binaire karakters in regel van onbekend type.
 ;Binary characters in stringtype None.
 ;
 ;   Warning message: Gap in CT file.
 msgCTGap
-manca ID %s nel file CT.
+ID %s ontbreekt in CT bestand.
 ;ID %s missing in CT file.
 ;
 ;   Warning: Catalog language declared twice
 msgDoubleCTLanguage
-lingua del catalog dichiarata due volte.
+Catalogustaal dubbel gedeclareerd.
 ;Catalog language declared twice.
 ;
 ;   Warning: Catalog version declared twice
 msgDoubleCTVersion
-n° versione del catalog dichiarato due volte.
+Catalogusversie dubbel gedeclareerd.
 ;Catalog version declared twice.
 ;
 ;   Warning: Wrong Rcs ID
 msgWrongRcsId
-rcs ID non corretto (deve essere nel formato\n\
-$Date: 2003/05/05 20:47:40 $ $Revision: 1.1.1.1 $')
+Incorrecte rcs ID (moet voldoen aan\n\
+'$Date: 1999/08/18 14:32:53 $ $Revision: 1.1.1.1 $')
 ;Incorrect rcs ID (must be similar to\n\
-;'$Date: 2003/05/05 20:47:40 $ $Revision: 1.1.1.1 $')
+;'$Date: 1999/08/18 14:32:53 $ $Revision: 1.1.1.1 $')
 ;
 ;
 ; NEW IN 1.9
 ;
 msgUsageHead
-Uso
+Gebruik
 ;Usage
 ;
 msgPrefsError
-Errore nel trattamento della varibile FlexCat.prefs,\n\
-uso i parametri predefiniti.\n\
-Modello preferenze: \
-;Error processing FlexCat.prefs variable, falling back to defaults.\n\
-;Preferences template: \
-;
+Fout bij verwerking FlexCat.prefs variabele, val terug naar standaardwaarden.\n\
+Instellingenstramien: 
 ;Error processing FlexCat.prefs variable, falling back to defaults.\n\
 ;Preferences template: \
 ;
@@ -288,9 +249,12 @@ Modello preferenze: \
 ;       Type FLEXCAT and check how it looks.
 ;
 msgUsage_2
-    NOLANGTOLOWER  Impedisce che nome #language sia traslato in minuscolo\n\
-    NOBUFFEREDIO   Disattiva buffer IO\n\
-    MODIFIED       Crea il catalog solo quando i file #?.c(d|t) sono modificati\n
+    NOLANGTOLOWER Voorkomt dat de #language naam naar kleine letters\n\
+                  wordt omgezet\n\
+    NOBUFFEREDIO  Schakelt IO buffers uit\n\
+    MODIFIED      Creëert de catalogus alleen indien #?.c(d|t) bestanden\n\
+                  veranderd zijn\n\
+
 ;  NOLANGTOLOWER Prevents #language name from being lowercased\n\
 ;  NOBUFFEREDIO  Disables IO buffers\n\
 ;  MODIFIED      Creates the catalog only when #?.c(d|t) files were changed\n
@@ -300,27 +264,23 @@ msgUsage_2
 ; NEW IN 2.0
 ;
 msgUpToDate
-Il file %s è stato aggiornato
+Bestand %s is up-to-date
 ;File %s is up to date
 ;
 msgCantCheckDate
-Non riesco ad ottenere la datazione di %s
+Kan het datumstempel van %s niet verkrijgen
 ;Cannot get the datestamp of %s
 ;
 ;
 ; NEW IN 2.2
 ;
 msgUsage_3
-    COPYMSGNEW     Aggiornando il file #?.ct abilita la copia dei **NUOVI** marker\n\
-    OLDMSGNEW      Se il vecchio file #?.ct usa un marker diverso, specificarlo qui
-;
+    COPYMSGNEW    Zet het kopiëren van **NEW** markeringen aan tijdens\n\
+                  bijwerken van het #?.ct bestand\n\
+    OLDNEWMSG     Indien oud #?.ct bestand een andere markering gebruikt,\n\
+                  specificeer deze hier
 ;  COPYMSGNEW    Turns on copying **NEW** markers while updating #?.ct file\n\
 ;  OLDNEWMSG     If old #?.ct file is using other marker, specify it here
 ;
-msgTrailingEllipsis
-La stringa originale contiene ellissi finali
-;Original string has a trailing ellipsis (...)
+; ***NEW***
 ;
-msgTrailingSpaces
-La stringa originale contiene spazi finali
-;Original string has a trailing spaces
