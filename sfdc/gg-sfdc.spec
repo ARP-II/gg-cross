@@ -10,7 +10,7 @@ Group       	: Development/Tools
 Copyright   	: GPL
 URL         	: http://www.lysator.liu.se/~lcs/files/gg-cross/
 
-Source0		: http://wuarchive.wustl.edu/pub/aminet/dev/gcc/sfdc.lha
+Source0		: http://www.lysator.liu.se/~lcs/files/gg-cross/%{Name}-%{Version}.tar.gz
 BuildRoot   	: /tmp/%{Name}-%{Version}
 
 BuildRequires   : perl
