@@ -307,7 +307,13 @@ do { long l;						\
 
 #undef LINK_SPEC
 #define LINK_SPEC							\
-  "%{noixemul:-fl libnix} "						\
+  "%{noixemul:-fl libnix} " 						\
+  "%{shared:-shared} "							\
+  "%{!shared: "								\
+    "%{!static: "							\
+      "%{rdynamic:-export-dynamic} "					\
+      "%{!dynamic-linker:-dynamic-linker /lib/ld-linux.so.2}} "		\
+    "%{static:-static}} "
 
 /* Get perform_* macros to build libgcc.a.  */
 /* Do I have to? #include "i386/perform.h" */
