@@ -5,9 +5,9 @@ VPATH =		@srcdir@
 
 CC =		@CC@
 CPP =		@CPP@
-AS =		@AS@
+AS =		as
 
-AR =		@AR@
+AR =		ar
 RANLIB =	@RANLIB@
 AWK =		@AWK@
 
