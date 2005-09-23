@@ -164,26 +164,6 @@ BEGIN {
 	}
 	elsif ($prototype->{type} eq 'varargs') {
 	    if ($prototype->{subtype} eq 'tagcall') {
-#	    if ($argnum < $prototype->{numargs} - 2) {
-#		my $regoffset;
-#
-#		if ($argreg =~ /^d[0-9]$/) {
-#		    ( $regoffset = $argreg ) =~ s/^d//;
-#		}
-#		elsif ($argreg =~ /^a[0-9]$/) {
-#		    ( $regoffset = $argreg ) =~ s/^a//;
-#		    $regoffset += 8;
-#		}
-#		else {
-#		    die;
-#		}
-#
-#		$regoffset *= 4;
-#
-#		# Save the non-varargs registers in the EmulHandle struct
-#
-#		printf "	stw	%d,%d(2)\n", $argnum + 3, $regoffset;
-#	    }
 	    }
 	    elsif ($prototype->{subtype} eq 'methodcall' &&
 		   $argnum == $prototype->{numargs} - 2) {
@@ -208,7 +188,6 @@ BEGIN {
 	my $prototype = $params{'prototype'};
 	my $sfd       = $self->{SFD};
 
-	
 	if ($$prototype{'type'} eq 'function') {
 	    if (!$prototype->{nb}) {
 		print "  REG_A6 = (ULONG) BASE_NAME;\n";
