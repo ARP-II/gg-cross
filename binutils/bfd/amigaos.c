@@ -247,9 +247,10 @@ get_long (abfd, n)
     bfd *abfd;
     unsigned long *n;
 {
-  if (bfd_read ((PTR)n, 1, sizeof (*n), abfd) != sizeof (*n))
+  bfd_byte word[4];
+  if (bfd_read (word, 1, sizeof (word), abfd) != sizeof (word))
     return false;
-  *n = GL (n);
+  *n = GL (word);
   return true;
 }
 
@@ -695,7 +696,7 @@ amiga_read_unit (abfd, size)
   amiga_data_type *amiga_data = AMIGA_DATA(abfd);
   unsigned long hunk_type, hunk_number=0;
   unsigned long sz;
-  unsigned long buf[2];
+  unsigned int buf[2];
 
   /* read LW length of unit's name */
   if (bfd_read (buf, sizeof (buf[0]), 1, abfd) != sizeof (buf[0]))
@@ -759,12 +760,13 @@ amiga_read_load (abfd)
     bfd *abfd;
 {
   amiga_data_type *amiga_data = AMIGA_DATA(abfd); 
-  unsigned long *hunk_attributes, *hunk_sizes;
+  unsigned long *hunk_attributes;
+  unsigned int *hunk_sizes;
   int hunk_number=0;
   int hunk_type;
   unsigned long max_hunk_number;
   int i,n;
-  unsigned long buf[4];
+  unsigned int buf[4];
 
   /* Read hunk lengths (and memory attributes...) */
   /* Read in each hunk */
@@ -802,7 +804,7 @@ amiga_read_load (abfd)
       return false;
     }
 
-  hunk_sizes = alloca (max_hunk_number * sizeof (unsigned long));
+  hunk_sizes = alloca (max_hunk_number * sizeof (*hunk_sizes));
   hunk_attributes = alloca (max_hunk_number * sizeof (unsigned long));
 
   if (hunk_sizes == NULL || hunk_attributes == NULL)
@@ -811,8 +813,8 @@ amiga_read_load (abfd)
       return false;
     }
 
-  if (bfd_read (hunk_sizes, sizeof (unsigned long), max_hunk_number, abfd) !=
-      max_hunk_number * sizeof (unsigned long))
+  if (bfd_read (hunk_sizes, sizeof (*hunk_sizes), max_hunk_number, abfd) !=
+      max_hunk_number * sizeof (*hunk_sizes))
     return false;
 
   /* Now, read in sizes and memory attributes */
@@ -890,7 +892,7 @@ amiga_handle_cdb_hunk (abfd, hunk_type, hunk_number, hunk_attribute,
   unsigned long len;
   asection *current_section=NULL;
   int is_load = (hunk_size!=-1);
-  unsigned long buf[6];
+  unsigned int buf[6];
   int secflags;
 
   if (hunk_type==HUNK_NAME) /* get name */
@@ -986,7 +988,7 @@ amiga_handle_cdb_hunk (abfd, hunk_type, hunk_number, hunk_attribute,
 	return false;
 
       len = GL (buf) << 2;
-      if (len > 5*sizeof(long))
+      if (len > 5*sizeof(*buf))
 	{
 	  if (bfd_read (buf, sizeof(*buf), 6, abfd) != 6*sizeof(*buf))
 	    return false;
@@ -999,7 +1001,7 @@ amiga_handle_cdb_hunk (abfd, hunk_type, hunk_number, hunk_attribute,
 	      adata(abfd).sym_filepos = bfd_tell (abfd);
 	      adata(abfd).str_filepos = adata(abfd).sym_filepos +
 		amiga_data->symtab_size;
-	      len -= 5*sizeof(long);
+	      len -= 5*sizeof(*buf);
 	    }
 	}
       if (bfd_seek (abfd, len, SEEK_CUR))
@@ -1030,7 +1032,7 @@ amiga_handle_rest (abfd, current_section, isload)
   long tmp;
   unsigned long **p, no, *countptr;
   struct amiga_raw_symbol *sp=NULL;
-  unsigned long buf[5];
+  unsigned int buf[5];
   file_ptr filepos;
   amiga_per_section_type *asect = amiga_per_section (current_section);
 
@@ -1237,14 +1239,14 @@ write_longs (in, nb, abfd)
      long nb;
      bfd *abfd;
 {
-  unsigned long out [10];
+  unsigned int out [10];
   int i;
   
   while (nb > 0)
     {
       for (i=0; i<nb && i<10; i++)
 	out[i] = GL (in++);
-      if (bfd_write ((PTR)out, sizeof (long), i, abfd) != sizeof(long)*i)
+      if (bfd_write ((PTR)out, sizeof (*out), i, abfd) != sizeof (*out)*i)
 	return false;
       nb -= 10;
     }
@@ -1520,9 +1522,9 @@ amiga_write_object_contents (abfd)
 
 	  /* Write out HUNK_DEBUG, size, 0413.... */
 	  n[0] = HUNK_DEBUG;
-	  n[1] = 3 + ((symbols * sizeof(struct internal_nlist) + str_size + 3) >> 2);
+	  n[1] = 3 + ((symbols * sizeof(data) + str_size + 3) >> 2);
 	  n[2] = 0413L; /* Magic number */
-	  n[3] = symbols * sizeof(struct internal_nlist);
+	  n[3] = symbols * sizeof(data);
 	  n[4] = str_size;
 	  if (!write_longs ((PTR)(n), 5, abfd))
 	    return false;
@@ -1549,8 +1551,7 @@ amiga_write_object_contents (abfd)
 		      }
 		  PUT_WORD(abfd, offset, &(data.e_strx[0])); /* Store index */
 		  offset += strlen(sym->name) + 1;
-	          if (bfd_write ((unsigned long *)&data,sizeof(long),3,abfd)
-		      != sizeof(long)*3)
+	          if (bfd_write (&data, 1, sizeof (data), abfd) != sizeof (data))
 	            return false;
 	      }
 	    }
@@ -1601,7 +1602,7 @@ write_name (abfd, name, value)
 {
   long i,j;
   struct name {
-    long len;
+    unsigned int len;
     char buf[MAX_NAME_SIZE+3];
   } n;
 
@@ -1615,7 +1616,7 @@ write_name (abfd, name, value)
     n.buf[j] = n.buf[j+1] = n.buf[j+2] = '\0';
     j += (4-(j&3))&3;
   }
-  return (bfd_write ((PTR)&n, 1, sizeof(long)+j, abfd) == sizeof(long)+j);
+  return (bfd_write ((PTR)&n, 1, sizeof(n.len)+j, abfd) == sizeof(n.len)+j);
 }
 
 static boolean
@@ -2670,7 +2671,8 @@ amiga_slurp_relocs (abfd, section, symbols)
   amiga_symbol_type *asp;
   long *lp;
   unsigned long type, offset, hunk_number, no;
-  int i,n,br,j;
+  unsigned long n;
+  int i,br,j;
   int index;
   long count;
   amiga_per_section_type *asect = amiga_per_section(section);
@@ -2718,12 +2720,12 @@ amiga_slurp_relocs (abfd, section, symbols)
 	case EXT_SYMB:
 	case EXT_DEF:
 	case EXT_ABS: /* no relocs here */
-	  if (bfd_seek (abfd, sizeof (long), SEEK_CUR))
+	  if (bfd_seek (abfd, 4, SEEK_CUR))
 	    return false;
 	  break;
 	  /* same as below, but advance lp by one to skip common size */
 	case EXT_COMMON:
-	  if (bfd_seek (abfd, sizeof (long), SEEK_CUR))
+	  if (bfd_seek (abfd, 4, SEEK_CUR))
 	    return false;
 	  /* Fall through */
 	default: /* reference to something */
@@ -2958,7 +2960,7 @@ amiga_slurp_armap (abfd)
   struct arch_syms *syms;
   unsigned long symcount=0;
   carsym *defsyms, *csym;
-  unsigned long *symblock,len;
+  unsigned int *symblock,len;
 
   /* allocate the carsyms */
   syms = amiga_ardata(abfd)->defsyms;
@@ -2975,7 +2977,7 @@ amiga_slurp_armap (abfd)
   while (syms) {
     if (bfd_seek (abfd, syms->offset, SEEK_SET))
       return false;
-    symblock = (unsigned long*) bfd_alloc (abfd, syms->size);
+    symblock = (unsigned int*) bfd_alloc (abfd, syms->size);
     if (!symblock)
       return false;
     if (bfd_read (symblock, 1, syms->size, abfd) != syms->size)
@@ -3102,7 +3104,8 @@ amiga_read_ar_hdr (abfd)
 {
   struct areltdata *ared;
   char *filename = NULL;
-  unsigned long header, read, len, start_pos;
+  unsigned int header;
+  unsigned long read, len, start_pos;
 
   start_pos = bfd_tell (abfd);
 

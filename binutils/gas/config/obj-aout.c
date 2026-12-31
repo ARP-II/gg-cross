@@ -298,11 +298,14 @@ obj_symbol_to_chars (where, symbolP)
      char **where;
      symbolS *symbolP;
 {
-  md_number_to_chars ((char *) &(S_GET_OFFSET (symbolP)), S_GET_OFFSET (symbolP), sizeof (S_GET_OFFSET (symbolP)));
-  md_number_to_chars ((char *) &(S_GET_DESC (symbolP)), S_GET_DESC (symbolP), sizeof (S_GET_DESC (symbolP)));
-  md_number_to_chars ((char *) &(symbolP->sy_symbol.n_value), S_GET_VALUE (symbolP), sizeof (symbolP->sy_symbol.n_value));
-
-  append (where, (char *) &symbolP->sy_symbol, sizeof (obj_symbol_type));
+  /* The on-disk nlist is 12 bytes, even when n_name is a 64-bit pointer.  */
+  char entry[12];
+  md_number_to_chars (entry, S_GET_OFFSET (symbolP), 4);
+  entry[4] = symbolP->sy_symbol.n_type;
+  entry[5] = S_GET_OTHER (symbolP);
+  md_number_to_chars (entry + 6, S_GET_DESC (symbolP), 2);
+  md_number_to_chars (entry + 8, S_GET_VALUE (symbolP), 4);
+  append (where, entry, sizeof (entry));
 }
 
 void

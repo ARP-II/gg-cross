@@ -157,7 +157,7 @@ extern struct frag *data_last_frag;		/* Last frag in segment. */
 COMMON fixS **seg_fix_rootP, **seg_fix_tailP;	/* -> one of above. */
 #endif
 
-extern long string_byte_count;
+extern int string_byte_count;
 extern int section_alignment[];
 
 extern bit_fixS *bit_fix_new

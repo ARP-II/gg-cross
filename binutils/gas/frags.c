@@ -74,7 +74,8 @@ frag_grow (nchars)
       frag_new (0);
       oldn = (unsigned) -1;
       oldc = frchain_now->frch_obstack.chunk_size;
-      frchain_now->frch_obstack.chunk_size = 2 * nchars;
+      /* Leave space for the frag header too, even on LP64 hosts.  */
+      frchain_now->frch_obstack.chunk_size = 2 * nchars + sizeof (fragS);
       while ((n = obstack_room (&frchain_now->frch_obstack)) < nchars
 	     && n < oldn)
 	{

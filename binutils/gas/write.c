@@ -86,7 +86,7 @@ static struct frag *bss_last_frag;	/* Last frag in segment. */
 static object_headers headers;
 #endif
 
-long string_byte_count;
+int string_byte_count;
 char *next_object_file_charP;	/* Tracks object file bytes. */
 
 #ifndef OBJ_VMS
