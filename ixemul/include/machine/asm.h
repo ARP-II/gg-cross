@@ -5,4 +5,9 @@
 
 #include <m68k/asm.h>
 
+#ifdef amithlon
+#define WEAK_ALIAS(alias, target) \
+	.weak _C_LABEL(alias); .set _C_LABEL(alias), _C_LABEL(target)
+#endif
+
 #endif

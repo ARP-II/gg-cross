@@ -44,19 +44,28 @@
 #ifndef _ASM_H_
 #define _ASM_H_
 
-#ifdef __STDC__
+#ifdef amithlon
+#define _C_LABEL(name)          name
+#elif defined(__STDC__)
 #define _C_LABEL(name)          _ ## name
 #else
 #define _C_LABEL(name)          _/**/name
 #endif
 #define _ASM_LABEL(name)        name
 
+/* Amithlon also uses this header, but its assembler has no .even. */
+#ifdef amithlon
+#define _ENTRY_ALIGN            .balign 2
+#else
+#define _ENTRY_ALIGN            .even
+#endif
+
 #ifndef _KERNEL
 #define _ENTRY(name) \
-	.text; .even; .globl name; .type name,@function; name:
+	.text; _ENTRY_ALIGN; .globl name; .type name,@function; name:
 #else
 #define _ENTRY(name) \
-	.text; .even; .globl name; name:
+	.text; _ENTRY_ALIGN; .globl name; name:
 #endif
 
 
