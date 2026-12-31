@@ -23,7 +23,7 @@
 #define SYSTEM_CALL(func, vec, args, stk) SYS_##func = vec,
 
 enum _syscall_ {
-#include <sys/syscall.def>
+#include "syscall.def"
 #undef SYSTEM_CALL
 };
 
@@ -33,7 +33,8 @@ extern int (**_ixbasearray)();
 #define syscall(vec, args...) \
   ((_ixbasearray[vec-1])(args))
 #else
-extern void *ixemulbase;
+struct ixemul_base;
+extern struct ixemul_base *ixemulbase;
 #define syscall(vec, args...) \
   ({register int (*_sc)()=(void *)(&((char *)ixemulbase)[-((vec)+4)*6]); _sc(args);})
 #endif

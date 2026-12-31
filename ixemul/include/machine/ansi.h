@@ -35,8 +35,6 @@
  *      @(#)ansi.h      8.2 (Berkeley) 1/4/94
  */
 
-#include <_G_config.h>
-
 #ifndef _ANSI_H_
 #define _ANSI_H_
 
@@ -52,11 +50,12 @@
  *      #undef  _BSD_SIZE_T_
  *      #endif
  */
-#define _BSD_CLOCK_T_   _G_clock_t              /* clock() */
-#define _BSD_PTRDIFF_T_ _G_ptrdiff_t            /* ptr1 - ptr2 */
-#define _BSD_SIZE_T_    _G_size_t               /* sizeof() */
-#define _BSD_SSIZE_T_   _G_ssize_t              /* byte count or error */
-#define _BSD_TIME_T_    _G_time_t               /* time() */
+/* Match the vendor _G_config.h ABI without needing libio to build first. */
+#define _BSD_CLOCK_T_   unsigned long              /* clock() */
+#define _BSD_PTRDIFF_T_ __PTRDIFF_TYPE__            /* ptr1 - ptr2 */
+#define _BSD_SIZE_T_    __SIZE_TYPE__               /* sizeof() */
+#define _BSD_SSIZE_T_   int              /* byte count or error */
+#define _BSD_TIME_T_    long               /* time() */
 #define _BSD_VA_LIST_   __gnuc_va_list          /* va_list */
 
 /*
@@ -73,7 +72,7 @@
  * and rune_t are typedef'd, _WCHAR_T_ will be undef'd, but _RUNE_T remains
  * defined for ctype.h.
  */
-#define _BSD_WCHAR_T_   _G_wchar_t              /* wchar_t */
-#define _BSD_RUNE_T_    _G_wchar_t              /* rune_t */
+#define _BSD_WCHAR_T_   unsigned int              /* wchar_t */
+#define _BSD_RUNE_T_    unsigned int              /* rune_t */
 
 #endif  /* _ANSI_H_ */

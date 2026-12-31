@@ -1,14 +1,16 @@
 #include <sys/types.h>
-#include <sys/syscall.h>
+#include "../include/sys/syscall.h"
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 struct syscall {
   char *name;
   int   vec;
 } syscalls[] = {
 #define SYSTEM_CALL(func,vec,args,stk) { #func, vec},
-#include <sys/syscall.def>
+#include "../include/sys/syscall.def"
 #undef SYSTEM_CALL
 };
 
