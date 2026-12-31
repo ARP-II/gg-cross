@@ -447,7 +447,8 @@ union real_extract
     and CONST_DOUBLE_LOW is the low-order word and ..._HIGH the high-order.
    For a float, the number of ints varies,
     and CONST_DOUBLE_LOW is the one that should come first *in memory*.
-    So use &CONST_DOUBLE_LOW(r) as the address of an array of ints.  */
+    Each word occupies a separate rtunion slot, which can be wider
+    than HOST_WIDE_INT on LP64 hosts.  Do not copy across slots.  */
 #define CONST_DOUBLE_LOW(r) XWINT (r, 2)
 #define CONST_DOUBLE_HIGH(r) XWINT (r, 3)
 
@@ -465,10 +466,21 @@ union tree_node;
 REAL_VALUE_TYPE real_value_from_int_cst	PROTO ((union tree_node *,
 						union tree_node *));
 
-#define REAL_VALUE_FROM_CONST_DOUBLE(to, from)		\
-do { union real_extract u;				\
-     bcopy ((char *) &CONST_DOUBLE_LOW ((from)), (char *) &u, sizeof u); \
-     to = u.d; } while (0)
+#define REAL_RTX_WORDS (sizeof (REAL_VALUE_TYPE) / sizeof (HOST_WIDE_INT))
+
+#define REAL_VALUE_FROM_CONST_DOUBLE(to, from)                         \
+do { union real_extract rv_;                                          \
+     unsigned int wi_;                                                \
+     for (wi_ = 0; wi_ < REAL_RTX_WORDS; ++wi_)                       \
+       rv_.i[wi_] = XWINT ((from), 2 + wi_);                          \
+     (to) = rv_.d; } while (0)
+
+#define REAL_VALUE_TO_CONST_DOUBLE(to, from)                           \
+do { union real_extract rv_;                                          \
+     unsigned int wi_;                                                \
+     rv_.d = (from);                                                  \
+     for (wi_ = 0; wi_ < REAL_RTX_WORDS; ++wi_)                       \
+       XWINT ((to), 2 + wi_) = rv_.i[wi_]; } while (0)
 
 /* Return a CONST_DOUBLE with value R and mode M.  */
 

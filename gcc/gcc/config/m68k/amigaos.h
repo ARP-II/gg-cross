@@ -534,6 +534,9 @@ struct amigaos_args
 /* A C expression that controls whether a function argument is passed
    in a register, and which register. */
 
+extern struct rtx_def *amigaos_function_arg ();
+extern struct rtx_def *m68k_function_arg ();
+
 #undef FUNCTION_ARG
 #define FUNCTION_ARG(CUM, MODE, TYPE, NAMED) \
   ((struct rtx_def *)amigaos_function_arg (&(CUM), (MODE), (TYPE)))

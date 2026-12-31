@@ -915,7 +915,7 @@ init_rtl ()
      since tree.h is not included.  But the default dfn as `double'
      would do no harm.  */
 #ifdef REAL_VALUE_TYPE
-  i = sizeof (REAL_VALUE_TYPE) / sizeof (rtunion) + 2;
+  i = REAL_RTX_WORDS + 2;
   if (rtx_length[(int) CONST_DOUBLE] < i)
     {
       char *s = (char *) xmalloc (i + 1);

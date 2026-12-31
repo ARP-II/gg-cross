@@ -2105,9 +2105,13 @@ immed_real_const_1 (d, mode)
      If one is found, return it.  */
 
   for (r = const_double_chain; r; r = CONST_DOUBLE_CHAIN (r))
-    if (! bcmp ((char *) &CONST_DOUBLE_LOW (r), (char *) &u, sizeof u)
-	&& GET_MODE (r) == mode)
-      return r;
+    if (GET_MODE (r) == mode)
+      {
+        union real_extract other;
+        REAL_VALUE_FROM_CONST_DOUBLE (other.d, r);
+        if (! bcmp ((char *) &other, (char *) &u, sizeof u))
+          return r;
+      }
 
   /* No; make a new one and add it to the chain.
 
@@ -2121,7 +2125,7 @@ immed_real_const_1 (d, mode)
   rtl_in_saveable_obstack ();
   r = rtx_alloc (CONST_DOUBLE);
   PUT_MODE (r, mode);
-  bcopy ((char *) &u, (char *) &CONST_DOUBLE_LOW (r), sizeof u);
+  REAL_VALUE_TO_CONST_DOUBLE (r, u.d);
   pop_obstacks ();
 
   /* Don't touch const_double_chain in nested function; see force_const_mem.
@@ -3249,8 +3253,7 @@ decode_rtx_const (mode, x, value)
       if (GET_MODE (x) != VOIDmode)
 	{
 	  value->mode = GET_MODE (x);
-	  bcopy ((char *) &CONST_DOUBLE_LOW (x),
-		 (char *) &value->un.du, sizeof value->un.du);
+	  REAL_VALUE_FROM_CONST_DOUBLE (value->un.du.d, x);
 	}
       else
 	{
@@ -3673,7 +3676,7 @@ output_constant_pool (fnname, fndecl)
 	  if (GET_CODE (x) != CONST_DOUBLE)
 	    abort ();
 
-	  bcopy ((char *) &CONST_DOUBLE_LOW (x), (char *) &u, sizeof u);
+	  REAL_VALUE_FROM_CONST_DOUBLE (u.d, x);
 	  assemble_real (u.d, pool->mode);
 	  break;
 
