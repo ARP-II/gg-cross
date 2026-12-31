@@ -594,7 +594,7 @@ sub parse_sfd ( $ ) {
 	};
 	
 	if ( $proto_line =~
-	     /.*[A-Za-z0-9_]+\s*\(.*\).*\(((base|sysv|autoreg|[\saAdD][0-7]-?),?)*\)\s*$/
+	     /.*[A-Za-z0-9_]+\s*\(.*\).*\(\s*(?:(?:base|sysv|autoreg|[aAdD][0-7]-?)\s*(?:,\s*)?)*\)\s*$/
 	     ) {
 
 	    if ($proto_line =~ /.*\(.*[0-7]-.*\)\s*$/) {
@@ -715,8 +715,9 @@ sub parse_proto ( $$$ ) {
 	die;
     }
 
-    # Nuke whitespaces from the register specification
-    $registers =~ s/\s//;
+    # Trim before checking for an empty list or a lone void.
+    $arguments =~ s/^\s+|\s+$//g;
+    $registers =~ s/\s+//g;
 
     $$prototype{'return'}   = $return;
     $$prototype{'funcname'} = $name;
@@ -742,7 +743,7 @@ sub parse_proto ( $$$ ) {
     my $par_cnt = 0;
     foreach my $arg (@args) {
 	# Strip whitespaces
-	$arg =~ s/\s*(.*?)\s*/$1/;
+	$arg =~ s/^\s+|\s+$//g;
 
 	if ($par_cnt != 0) {
 	    my $old_arg = pop @{$$prototype{'args'}};
