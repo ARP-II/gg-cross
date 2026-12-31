@@ -367,7 +367,7 @@ for my $i ( 0 .. $#ARGV ) {
 	my $prototype = $$sfd{'prototypes'}[$j];
 	my $funcname  = $$prototype{'funcname'};
 	
-	if (!defined ($funcname) || will_close_output ($sfd, $funcname) != 0) {
+	if ($j > 0 && (!defined ($funcname) || will_close_output ($sfd, $funcname))) {
 	    $obj->footer ();
 	}
 
@@ -389,7 +389,6 @@ if (!$quiet) {
     print STDERR "All done.\n";
 }
 
-open (STDOUT, ">&OLDOUT");
 close (OLDOUT);
 
 exit 0;
@@ -934,7 +933,8 @@ sub BEGIN {
 ### close_output: Close the output file if necessary  #########################
 
     sub close_output () {
-	close (STDOUT);
+	# Keep descriptor 1 in use while parsing the next SFD file.
+	open (STDOUT, ">&OLDOUT") or die $!;
 	$old_output = '';
     }
     
@@ -975,8 +975,6 @@ sub BEGIN {
 	$new_output =~ s/%n/$$sfd{'basename'}/;
 
 	if( $new_output ne $old_output ) {
-
-	    close_output ();
 
 	    if ($new_output eq '-') {
 		open (STDOUT, ">&OLDOUT") or die;
