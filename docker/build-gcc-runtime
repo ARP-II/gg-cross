@@ -1,0 +1,42 @@
+#!/bin/bash
+set -euo pipefail
+
+target=$1
+export PATH="/opt/gg/bin:$PATH"
+export LC_ALL=C
+mkdir -p /empty-headers
+
+# The configured GCC directory belongs to the source-built compiler stage.
+# Use that driver and the installed target headers, never the build host's libc.
+opts=(CFLAGS="-O2 -std=gnu89 -fcommon -fno-strict-aliasing -fwrapv -DHOST_WIDE_INT=int -DHOST_BITS_PER_WIDE_INT=32"
+      GCC_FOR_TARGET="/opt/gg/bin/$target-gcc"
+      GCC_CFLAGS="-O2 -I./include -DIN_GCC"
+      AR_FOR_TARGET="$target-ar" RANLIB_FOR_TARGET="$target-ranlib"
+      STMP_FIXPROTO= SYSTEM_HEADER_DIR=/empty-headers OTHER_FIXINCLUDES_DIRS=)
+case $target in
+    m68k-amigaos) libgcc=install-libgcc-multi ;;
+    ppc-morphos) libgcc=install-multilib ;;
+    i686be-amithlon) libgcc=install-libgcc; opts+=(LANGUAGES=c) ;;
+esac
+make -C /build-gcc/gcc -o fixinc.sh "${opts[@]}" "$libgcc"
+if [[ $target == i686be-amithlon ]]; then
+    # GCC supplies the ELF constructor boundaries separately from libgcc.
+    crt=(crtbegin.o crtbeginS.o crtend.o crtendS.o)
+    make -C /build-gcc/gcc -o fixinc.sh "${opts[@]}" "${crt[@]}"
+    (cd /build-gcc/gcc && install -m644 "${crt[@]}" "/opt/gg/lib/gcc-lib/$target/2.95.3/")
+fi
+
+# The historical Amithlon package does not provide libstdc++.
+modules=(libiberty)
+if [[ $target != i686be-amithlon ]]; then
+    modules+=(libio libstdc++)
+fi
+# The legacy multilib recipes can lose GNU make's jobserver descriptors
+# under amd64 emulation. Build the target runtime modules serially.
+for module in "${modules[@]}"; do
+    make -C /build-gcc -o all-gcc -o configure-gcc -j1 \
+        CC_FOR_TARGET="$target-gcc" CXX_FOR_TARGET="$target-g++" \
+        CFLAGS_FOR_TARGET=-O2 CXXFLAGS_FOR_TARGET=-O2 LDFLAGS_FOR_TARGET="-nostdlib -r" \
+        "all-target-$module"
+    make -C /build-gcc -o all-gcc -o configure-gcc "install-target-$module"
+done

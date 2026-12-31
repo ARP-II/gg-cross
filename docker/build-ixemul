@@ -1,0 +1,49 @@
+#!/bin/bash
+set -euo pipefail
+
+target=$1
+sysroot=/opt/gg/$target
+source=/src/ixemul
+install -d "$sysroot/lib"
+
+cd "$source"
+# Configure runs build-host tools. The makefile selects separate target
+# tools for the SDK objects; the full server and utilities are not needed.
+bash ./configure --prefix=/opt/gg
+dirs=(glue static stack net db)
+case $target in
+    m68k-amigaos)
+        cflags=-O2
+        os=amigaos
+        cpu=68000 fpu=soft-float
+        variants=(68000.soft-float.no-baserel 68000.soft-float.baserel 68020.soft-float.baserel32)
+        ;;
+    ppc-morphos)
+        cflags="-O2 -idirafter $MORPHOS_SDK_INCLUDE"
+        os=morphos
+        cpu=powerpc fpu=604e
+        variants=(powerpc.604e.morphos powerpc.604e.morphos-rel powerpc.604e.morphos-rel32)
+        ;;
+esac
+components=()
+for variant in "${variants[@]}"; do
+    for dir in "${dirs[@]}"; do components+=("$dir.$variant"); done
+done
+# Keep ixemul serial: glue variants share *.o and libc variants share tempobj.
+make -f Makefile \
+    BUILD_M68K=yes BUILD_PPC=yes \
+    CC68K=m68k-amigaos-gcc AR68K=m68k-amigaos-ar RANLIB68K=m68k-amigaos-ranlib \
+    CCPPC=ppc-morphos-gcc CFLAGSPPC="$cflags" ARPPC=ppc-morphos-ar RANLIBPPC=ppc-morphos-ranlib \
+    "${components[@]}"
+make -C libsrc OS="$os" CPU="$cpu" FPU="$fpu" CFLAGS="$cflags" CC="$target-gcc" AR="$target-ar" RANLIB="$target-ranlib"
+
+install -m644 libsrc/*crt0.o libsrc/libc.a "$sysroot/lib/"
+install -Dm644 libsrc/libbc.a "$sysroot/lib/libb/libc.a"
+if [[ $target == m68k-amigaos ]]; then
+    install -Dm644 libsrc/libb32c.a "$sysroot/lib/libb32/libm020/libc.a"
+    install -m644 libsrc/libc_p.a "$sysroot/lib/"
+    install -d /opt/gg/man
+    cp -R man/man[1-9] /opt/gg/man/
+else
+    install -Dm644 libsrc/libb32c.a "$sysroot/lib/libb32/libc.a"
+fi

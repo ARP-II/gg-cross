@@ -1,0 +1,29 @@
+#!/bin/bash
+set -euo pipefail
+
+target=$1
+sysroot=/opt/gg/$target
+export PATH="/opt/gg/bin:$PATH"
+# Do not link against an existing ixemul or libnix just to probe the compiler.
+export LDFLAGS="-nostdlib -r"
+opts=(--build=alpha-unknown-linux-gnu --host="$target" --prefix=/opt/gg
+      --libdir="$sysroot/lib" --includedir="$sysroot/include")
+
+cd /src/libnix
+if [[ $target == ppc-morphos ]]; then
+    export CPPFLAGS=-D__ELF__
+fi
+./configure "${opts[@]}" --srcdir="$PWD"
+# Catch failed commands in multi-command recipes and in diagnostic pipelines.
+make SHELL=/bin/bash '.SHELLFLAGS=-e -o pipefail -c' all
+make SHELL=/bin/bash '.SHELLFLAGS=-e -o pipefail -c' libamiga
+make install
+mv "$sysroot/lib/libnix/libamiga.a" "$sysroot/lib/"
+if [[ $target == m68k-amigaos ]]; then
+    mv "$sysroot/lib/libb/libnix/libamiga.a" "$sysroot/lib/libb/"
+fi
+
+cd /src/libdebug
+unset CPPFLAGS
+./configure "${opts[@]}"
+make all install

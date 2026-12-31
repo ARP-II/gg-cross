@@ -1,0 +1,53 @@
+#!/bin/bash
+set -euo pipefail
+
+if [[ $# != 2 || ! -f $1 || ! -f $2 ]]; then
+    echo "Usage: gg-install-sdk NDK3.2.lha morphos-sdk.lha" >&2
+    exit 2
+fi
+
+archive=$(realpath "$1")
+morphos=$(realpath "$2")
+staging=$(mktemp -d)
+trap 'rm -rf "$staging"' EXIT
+
+(
+    cd "$staging"
+    lhasa xq "$archive" 'Include_H/*' 'Include_I/*' 'SFD/*'
+)
+
+include=/opt/gg/os-include/amigaos
+sfd=/opt/gg/os-lib/sfd/amigaos
+install -d "$include" "$sfd" "$NDK_ASM_INCLUDE"
+cp -R "$staging/Include_I/." "$NDK_ASM_INCLUDE/"
+cp -R "$staging/Include_H/." "$include/"
+cp "$staging"/SFD/*.sfd "$sfd/"
+
+# Apply the original gg-cross timer.h compatibility fix for ixemul.
+sed -i '
+/^struct timeval {/i\
+#ifndef _SYS_TIME_H_
+/^struct timeval {/,/^};/ {
+    /^};/a\
+#else\
+#define tv_secs tv_sec\
+#define tv_micro tv_usec\
+#endif
+}
+' "$include/devices/timer.h"
+
+# AMIGA is also defined for Amithlon, which cannot use m68k register args.
+sed -i 's/defined(AMIGA)/defined(__mc68000__)/g' "$include/clib/compiler-specific.h"
+
+(
+    cd "$staging"
+    lhasa xq "$morphos" morphossdk/sdk.pack
+    mkdir -p "$MORPHOS_SDK_INCLUDE"
+    tar -xJf morphossdk/sdk.pack -C "$MORPHOS_SDK_INCLUDE" --strip-components=3 \
+        --wildcards 'Development/GG/os-include/*.h' 'Development/GG/os-include/fd/*.fd'
+    cp "$MORPHOS_SDK_INCLUDE"/fd/*.fd /opt/gg/os-lib/fd/morphos/
+)
+
+gg-fix-includes --sfd
+gg-fix-includes --include
+gg-fix-includes --lib

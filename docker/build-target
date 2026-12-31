@@ -1,0 +1,52 @@
+#!/bin/bash
+set -euo pipefail
+target=$1
+# The old config.sub files predate both hosts. Alpha Linux supplies their
+# little-endian LP64 host definitions; the actual compiler is native cc.
+host=alpha-unknown-linux-gnu
+opts=(--prefix=/opt/gg --build=$host --host=$host --target="$target" --disable-nls)
+export CONFIG_SHELL=/bin/bash
+export CFLAGS="-O2 -std=gnu89 -fcommon -fno-strict-aliasing -fwrapv"
+export LC_ALL=C
+
+mkdir /build-bin /build-gcc
+cd /build-bin
+bash /src/binutils/configure "${opts[@]}"
+make -j"$JOBS" MAKEINFO=true
+make install-binutils install-gas install-ld MAKEINFO=true
+
+cd /build-gcc
+# Use the shipped parsers, not the output of a modern bison.
+touch /src/gcc/gcc/c-gperf.h /src/gcc/gcc/cp/hash.h /src/gcc/gcc/configure /src/gcc/gcc/cstamp-h.in /src/gcc/gcc/{c-parse,cp/parse}.{c,h}
+bash /src/gcc/configure "${opts[@]}" --enable-languages=c++ --enable-version-specific-runtime-libs
+make -j"$JOBS" all-libiberty
+# Match the original i386 GCC internal arithmetic (including rs6000 SI
+# constants), without narrowing host pointers or the host C ABI.
+CFLAGS+=" -DHOST_WIDE_INT=int -DHOST_BITS_PER_WIDE_INT=32"
+cd gcc
+# The custom backend rules omit dependencies on generated headers.
+make CFLAGS="$CFLAGS" genrtl.h insn-codes.h insn-config.h tree-check.h
+extra=()
+if [[ $target != i686be-amithlon ]]; then extra=(cc1plus g++); fi
+make -j"$JOBS" CFLAGS="$CFLAGS" xgcc cpp0 cc1 collect2 protoize unprotoize "${extra[@]}"
+
+bin=/opt/gg/bin
+lib=/opt/gg/lib/gcc-lib/$target/2.95.3
+mkdir -p "$lib"
+install -s xgcc "$bin/$target-gcc"
+install -s cc1 cpp0 collect2 "$lib/"
+# Install GCC-provided C headers, not fixed copies from another toolchain.
+# The SDK is installed separately. Skip the vintage fixincludes builder,
+# whose self-test crawls the Linux host headers even for cross compilers.
+printf "%s\n" "#!/bin/sh" "exit 0" > fixinc.sh
+mkdir -p /empty-headers
+make -o fixinc.sh SYSTEM_HEADER_DIR=/empty-headers OTHER_FIXINCLUDES_DIRS= stmp-int-hdrs
+install -d "$lib/include"
+cp -R include/. "$lib/include/"
+make assertdir="$lib/include" install-assert-h
+for tool in protoize unprotoize; do install -s "$tool" "$bin/$target-$tool"; done
+if [[ -f cc1plus ]]; then
+    install -s cc1plus "$lib/"
+    install -s g++ "$bin/$target-g++"
+    ln -s "$target-g++" "$bin/$target-c++"
+fi

@@ -1,0 +1,99 @@
+#!/bin/bash
+set -euo pipefail
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+# The bootstrap includes SDK headers and generated stubs, but no C runtime.
+mode=${1:---headers}
+case $mode in
+    --without-sdk)
+        test ! -e "$NDK_ASM_INCLUDE"
+        # fd2sfd installs empty package directories and their READMEs.
+        test -z "$(find /opt/gg/os-include /opt/gg/os-lib -type f ! -name README -print -quit)"
+        for target in m68k-amigaos ppc-morphos i686be-amithlon; do
+            root=/opt/gg/$target
+            test ! -e "$root/sys-include"
+            test ! -e "$root/lib/libamigastubs.a"
+            test -s "$root/lib/libnix/libnix.a"
+            test -s "$root/lib/libdebug.a"
+            test -s "$("$target-gcc" -print-libgcc-file-name)"
+            if [[ $target != i686be-amithlon ]]; then
+                test -s "$root/lib/libc.a"
+                test -s "$root/lib/crt0.o"
+            fi
+            # Normal links require -lamigastubs, generated at SDK install time.
+            printf '#include <stdint.h>\nuint32_t value;\n' |
+                "$target-gcc" -x c -c -o test.o -
+        done
+        exit 0 ;;
+    --headers|--with-sdk|--release) ;;
+    *) echo "Usage: gg-smoke [--without-sdk|--headers|--with-sdk|--release]" >&2; exit 2 ;;
+esac
+test -s /opt/gg/ppc-morphos/sys-include/emul/emulregs.h
+test -s "$NDK_ASM_INCLUDE/exec/exec.i"
+cat >test.c <<'C'
+#include <exec/types.h>
+#include <proto/exec.h>
+int main(void) { return FindTask(0) == 0; }
+C
+echo 'int main() { return 0; }' > test.cc
+for target in m68k-amigaos ppc-morphos i686be-amithlon; do
+    flags=(-noixemul)
+    case $target in
+        m68k-amigaos) format=a.out-amiga; flags+=(-m68020-60 -msoft-float) ;;
+        ppc-morphos) format=elf32-morphos ;;
+        i686be-amithlon) format=elf32-i386be ;;
+    esac
+    if [[ $mode == --headers ]]; then
+        flags+=(-nostdlib -r)
+    elif [[ $target == i686be-amithlon ]]; then
+        flags+=(-r)
+    fi
+    "$target-gcc" "${flags[@]}" -g -O2 -c test.c -o test.o
+    "$target-objdump" -f test.o | grep -F "file format $format"
+    "$target-gcc" "${flags[@]}" test.o -o test
+    file test
+    "$target-ar" t "/opt/gg/$target/lib/libamigastubs.a" >members
+    grep -Eq '^_?FindTask\.o$' members
+    if [[ $target == ppc-morphos ]]; then
+        # These stubs require stdio.h during SDK installation.
+        grep -Fxq BZ2_bzCompress.o members
+        grep -Fxq jpeg_CreateCompress.o members
+        # LZMA needs stdint.h; the zlib FD repeats a parameter name.
+        grep -Fxq lzma_version_number.o members
+        grep -Fxq crc32_combine64.o members
+    fi
+    if [[ $mode != --headers ]]; then
+        "$target-ar" t "/opt/gg/$target/lib/libdebug.a" >members
+        grep -Fxq kdebug.o members
+        test -f "$("$target-gcc" -print-libgcc-file-name)"
+    fi
+    if [[ $mode == --release && $target == i686be-amithlon ]]; then
+        # A relocatable link can succeed with an unresolved copysign.
+        cat >test-math.c <<'C'
+extern double copysign(double, double);
+double test_copysign(double x, double y) { return copysign(x, y); }
+C
+        "$target-gcc" "${flags[@]}" -fno-builtin test-math.c -lm -o test-math
+        "$target-nm" test-math >symbols
+        grep -Eq ' T copysign$' symbols
+    fi
+    if [[ $target != i686be-amithlon ]]; then
+        "$target-g++" "${flags[@]}" test.cc -o test-cxx
+        if [[ $mode == --release ]]; then
+            "$target-gcc" test.c -o test-ixemul
+        fi
+    fi
+done
+
+# A 32-bit HOST_WIDE_INT occupies an 8-byte RTL slot on LP64. Verify
+# both the cached 1.0 and an ordinary constant with m68k soft-float.
+cat >real.c <<'C'
+double one(void) { return 1.0; }
+double half(void) { return 0.5; }
+C
+m68k-amigaos-gcc -noixemul -m68020-60 -msoft-float -O2 -S real.c -o real.s
+grep -F '#1072693248,d0' real.s  # high word of 1.0 (0x3ff00000)
+grep -F '#1071644672,d0' real.s  # high word of 0.5 (0x3fe00000)
+
+makeinfo --help | grep -F -- --amiga
