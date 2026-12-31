@@ -30,8 +30,8 @@ SUBDIRS=nixmain nix_main misc math nix nix13 socket stack stubs
 
 all: $(foreach f,$(SUBDIRS),$(CURDIR)/$(f))
 	for subdir in $(SUBDIRS); do \
-	( cd $$subdir;$(MAKE) -f ../../sources/$$subdir/Makefile V="$(V)" \
-	  CFLAGS="$(CFLAGS)" ); \
+	( cd $$subdir && $(MAKE) -f ../../sources/$$subdir/Makefile V="$(V)" \
+	  CFLAGS="$(CFLAGS)" ) || exit $$?; \
 	done
 
 $(foreach f,$(SUBDIRS),$(CURDIR)/$(f)):
@@ -42,12 +42,12 @@ libamiga:
 	cd amiga;$(MAKE) -f $(CURDIR)/../sources/amiga/Makefile CFLAGS="$(CFLAGS)"
 
 filelists:
-	-cd $(srcdir)/math;	$(MAKELIST) SOURCEFILES="*/*.c" FLDIR=$(CURDIR)/math $(CURDIR)/math/filelist
-	-cd $(srcdir)/nix;	$(MAKELIST) SOURCEFILES="*/*.c" FLDIR=$(CURDIR)/nix $(CURDIR)/nix/filelist
-	-cd $(srcdir)/nix13;	$(MAKELIST) SOURCEFILES="*/*.c" FLDIR=$(CURDIR)/nix13 $(CURDIR)/nix13/filelist
-	-cd $(srcdir)/socket;	$(MAKELIST) SOURCEFILES="*/*.c" FLDIR=$(CURDIR)/socket $(CURDIR)/socket/filelist
-	-cd $(srcdir)/stack;	$(MAKELIST) SOURCEFILES="*.c" FLDIR=$(CURDIR)/stack $(CURDIR)/stack/filelist
-	-cd $(srcdir)/stubs;	$(MAKELIST) STUBDIR=$(CURDIR)/stubs libbases/dos.c; \
+	cd $(srcdir)/math &&	$(MAKELIST) SOURCEFILES="*/*.c" FLDIR=$(CURDIR)/math $(CURDIR)/math/filelist
+	cd $(srcdir)/nix &&	$(MAKELIST) SOURCEFILES="*/*.c" FLDIR=$(CURDIR)/nix $(CURDIR)/nix/filelist
+	cd $(srcdir)/nix13 &&	$(MAKELIST) SOURCEFILES="*/*.c" FLDIR=$(CURDIR)/nix13 $(CURDIR)/nix13/filelist
+	cd $(srcdir)/socket &&	$(MAKELIST) SOURCEFILES="*/*.c" FLDIR=$(CURDIR)/socket $(CURDIR)/socket/filelist
+	cd $(srcdir)/stack &&	$(MAKELIST) SOURCEFILES="*.c" FLDIR=$(CURDIR)/stack $(CURDIR)/stack/filelist
+	cd $(srcdir)/stubs &&	$(MAKELIST) STUBDIR=$(CURDIR)/stubs libbases/dos.c && \
 				$(MAKELIST) SOURCEFILES=" \
 				libbases/*.c \
 				misc/__DOSBase.c misc/__UtilityBase.c \
@@ -57,7 +57,7 @@ filelists:
 				libnames/*.c \
 				stubs/*.c" \
 				FLDIR=$(CURDIR)/stubs $(CURDIR)/stubs/filelist
-	-cd $(srcdir)/amiga;	$(MAKELIST) SOURCEFILES="*/*.c" FLDIR=$(CURDIR)/amiga $(CURDIR)/amiga/filelist
+	cd $(srcdir)/amiga &&	$(MAKELIST) SOURCEFILES="*/*.c" FLDIR=$(CURDIR)/amiga $(CURDIR)/amiga/filelist
 
 $(FLDIR)/filelist:
 	echo "#Computer generated partial Makefile-do not edit" >$(FLDIR)/filelist
