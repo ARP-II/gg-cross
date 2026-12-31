@@ -3,6 +3,13 @@
 #include <exec/execbase.h>
 #include <proto/exec.h>
 
+/* MorphOS declares CONST APTR, whereas NDK 3.2 uses CONST_APTR. */
+#ifdef __MORPHOS__
+typedef APTR DebugFmtPtr;
+#else
+typedef CONST_APTR DebugFmtPtr;
+#endif
+
 static struct ExecBase* SysBase = NULL;
 
 
@@ -103,10 +110,10 @@ LONG KMayGetChar(VOID) {
   return RawMayGetChar();
 }
 
-VOID KDoFmt(CONST_STRPTR formatString, CONST APTR dataStream,
-	    CONST APTR putChProc, APTR putChData) {
+VOID KDoFmt(CONST_STRPTR formatString, DebugFmtPtr dataStream,
+	    DebugFmtPtr putChProc, APTR putChData) {
   struct CallPutChData callputchdata = {
-    putChProc, putChData
+    (VOID (*)(LONG, APTR)) putChProc, putChData
   };
   
   // Avoid all but one page faults by caching SysBase
@@ -152,7 +159,7 @@ LONG KGetChar(VOID) {
   return c;
 }
 
-VOID F(PutFmt)(CONST_STRPTR formatString, CONST APTR values) {
+VOID F(PutFmt)(CONST_STRPTR formatString, DebugFmtPtr values) {
   KDoFmt(formatString, values, (void (*)(void)) &KPutChar, NULL);
 }
 
@@ -176,7 +183,11 @@ VOID F(PrintF)(CONST_STRPTR formatString, ...) {
   va_list args;
   va_start (args, formatString);
 
+  if (SysBase == NULL) {
+    SysBase = *((struct ExecBase**) 4);
+  }
   VNewRawDoFmt(formatString, F(PutChPPC), NULL, args);
+  va_end(args);
 }
 #endif
 
