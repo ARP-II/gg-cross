@@ -41,7 +41,7 @@ struct CatalogChunk *FirstChunk = NULL; /* List of catalog chunks */
    the string should be counted. */
 int CatPuts ( FILE * fp, char *str, int padbytes, int countnul, int lenbytes )
 {
-    unsigned long   reallen, virtuallen, chunklen, swapped_long;
+    ULONG           reallen, virtuallen, chunklen, swapped_long;
     int             bytesread;
     char           *oldstr;
     char            bytes[10];

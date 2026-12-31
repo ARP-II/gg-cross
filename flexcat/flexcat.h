@@ -97,7 +97,7 @@
 #endif
 
 #ifndef ULONG
-#define ULONG unsigned long
+#define ULONG unsigned int
 #endif
 
 #define MAX_NEW_STR_LEN 25
