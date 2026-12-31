@@ -1136,6 +1136,35 @@ fD_ParamNum(const fdDef* obj)
    }
 }
 
+/* FD names are positional. Keep the first occurrence and avoid collisions
+   with later names too (e.g. the MorphOS z FD repeats crc2). */
+static void
+fD_UniqueParams(fdDef* obj)
+{
+   shortcard i, j, count = fD_ParamNum(obj);
+   unsigned next = 1;
+   char name[16];
+
+   for (i = 1; i < count; i++)
+   {
+      for (j = 0; j < i; j++)
+         if (!strcmp(obj->param[i], obj->param[j]))
+            break;
+      if (j == i)
+         continue;
+
+      do
+      {
+         sprintf(name, "arg%u", next++);
+         for (j = 0; j < count; j++)
+            if (!strcmp(name, obj->param[j]))
+               break;
+      } while (j < count);
+
+      fD_NewParam(obj, i, name);
+   }
+}
+
 static INLINE shortcard
 fD_ProtoNum(const fdDef* obj)
 {
@@ -1324,29 +1353,34 @@ fD_parsefd(fdDef* obj, char** comment_ptr, fdFile* infile)
 	    }
 
 	    case regs:
-	       /* look for parameters now */
+	       while (isspace((unsigned char)*bpoint))
+		  bpoint++;
 
 	       for (bnext=bpoint; *bnext && *bnext!='/' && *bnext!=',' &&
 	       *bnext!=')'; bnext++);
 
 	       if (*bnext)
 	       {
+		  char *end = bnext;
 		  if (')'==*bnext)
 		  {
 		     /* wow, we've finished */
 		     fF_SetOffset(infile, fF_GetOffset(infile)-FUNCTION_GAP);
 		     parsing=ready;
 		  }
-		  *bnext = '\0';
+		  /* Keep bnext on the delimiter for the next token. */
+		  while (end > bpoint && isspace((unsigned char)end[-1]))
+		     end--;
+		  *end = '\0';
 
-		  bpoint[0]=tolower(bpoint[0]);
+		  bpoint[0]=tolower((unsigned char)bpoint[0]);
 
 		  if ((bpoint[0]=='d' || bpoint[0]=='a') && bpoint[1]>='0' &&
-		  bpoint[1]<='8' && bnext==bpoint+2)
+		  bpoint[1]<='8' && end==bpoint+2)
 		     fD_NewReg(obj, fD_RegNum(obj),
 			bpoint[1]-'0'+(bpoint[0]=='a'? 8 : 0));
 		  else
-		     if (bnext!=bpoint)
+		     if (end!=bpoint)
 		     {
 		        if (!strcasecmp(bpoint, "base"))
 			{
@@ -1380,6 +1414,8 @@ fD_parsefd(fdDef* obj, char** comment_ptr, fdFile* infile)
 	 }
       }
 
+      if (parsing == ready)
+         fD_UniqueParams(obj);
       free(buf);
       return fF_GetError(infile);
    }
@@ -1678,8 +1714,24 @@ fD_write(FILE* outfile, const fdDef* obj,int alias)
 	     fD_GetName(obj), fD_ParamNum(obj), numargs);
      
 
+   if (bias != fD_GetOffset(obj))
+   {
+      bias = fD_GetOffset(obj);
+      fprintf(outfile, "==bias %d\n", -bias);
+   }
+
    if ((rettype=fD_GetType(obj))==fD_nostring)
    {
+      /* Unlike register calls, SysV calls need the actual C argument types. */
+      if (obj->cfunction)
+      {
+         if (!Quiet && !fD_GetPrivate(obj))
+            fprintf(stderr, "Warning: %s has no prototype; reserving SysV vector.\n",
+                    fD_GetName(obj));
+         fprintf(outfile, "==reserve 1\n");
+         bias -= FUNCTION_GAP;
+         return;
+      }
       if (!Quiet && !fD_GetPrivate(obj))
 	 fprintf(stderr, "Warning: %s has no prototype.\n", fD_GetName(obj));
       rettype = "ULONG";
@@ -1724,12 +1776,6 @@ fD_write(FILE* outfile, const fdDef* obj,int alias)
       }
 
 //      return;
-   }
-
-   if (bias != fD_GetOffset(obj))
-   {
-      bias = fD_GetOffset(obj);
-      fprintf(outfile, "==bias %d\n", -bias);
    }
 
    if (priv != fD_GetPrivate(obj))
