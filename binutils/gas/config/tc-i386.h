@@ -403,7 +403,7 @@ void i386_validate_fix PARAMS ((struct fix *));
 
 #define md_operand(x)
 
-extern const struct relax_type md_relax_table[];
+#define DECLARE_MD_RELAX_TABLE extern const struct relax_type md_relax_table[];
 #define TC_GENERIC_RELAX_TABLE md_relax_table
 
 

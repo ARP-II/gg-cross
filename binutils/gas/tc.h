@@ -41,6 +41,9 @@ struct relax_type
 };
 
 typedef struct relax_type relax_typeS;
+#ifdef DECLARE_MD_RELAX_TABLE
+DECLARE_MD_RELAX_TABLE
+#endif
 
 extern const int md_reloc_size;	/* Size of a relocation record */
 

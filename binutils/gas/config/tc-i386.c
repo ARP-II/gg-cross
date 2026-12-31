@@ -195,7 +195,7 @@ static int this_operand;	/* current operand we are working on */
 
 static int flag_do_long_jump;	/* FIXME what does this do? */
 
-static int flag_16bit_code;	/* 1 if we're writing 16-bit code, 0 if 32-bit */
+int flag_16bit_code;	/* 1 if we're writing 16-bit code, 0 if 32-bit */
 
 /* Interface to relax_segment.
    There are 2 relax states for 386 jump insns: one for conditional &

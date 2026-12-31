@@ -202,7 +202,7 @@ extern int m68k_parse_long_option PARAMS ((char *));
 #define TARGET_WORD_SIZE 32
 #define TARGET_ARCH bfd_arch_m68k
 
-extern struct relax_type md_relax_table[];
+#define DECLARE_MD_RELAX_TABLE extern struct relax_type md_relax_table[];
 #define TC_GENERIC_RELAX_TABLE md_relax_table
 
 #define TC_FIX_TYPE char
