@@ -918,7 +918,7 @@ canon_white (string)
     {
       if (!cr_or_whitespace (string[x]))
         {
-          strcpy (string, string + x);
+          memmove (string, string + x, len - x + 1);
           break;
         }
     }

@@ -611,7 +611,7 @@ define_macro (mactype, recursive)
           (line[16] == 0 || whitespace (line[16])))
         {
           for (i = 16; whitespace (line[i]); i++);
-          strcpy (line, line + i);
+          memmove (line, line + i, strlen (line + i) + 1);
           flags |= ME_RECURSE;
           if (!*line)
             {
@@ -625,7 +625,7 @@ define_macro (mactype, recursive)
           (line[10] == 0 || whitespace (line[10])))
         {
           for (i = 10; whitespace (line[i]); i++);
-          strcpy (line, line + i);
+          memmove (line, line + i, strlen (line + i) + 1);
 
           if (arglist && arglist[0] && !arglist[1])
             {
