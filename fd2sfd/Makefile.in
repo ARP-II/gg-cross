@@ -101,7 +101,7 @@ lha:		all tgz
 		 $(EXECUTABLE)-$(VERSION).tar.gz
 
 
-$(EXECUTABLE):	fd2inline.c
+$(EXECUTABLE):	fd2sfd.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $^ $(OUTPUT_OPTION)
 
 #
