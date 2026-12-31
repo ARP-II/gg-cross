@@ -160,7 +160,7 @@ for gcc in ${bindir}/*-*-gcc; do
      FIXINCLUDE="cat"
      ;;
    ppc-morphos)
-     PACKAGES=`cd ${prefix}/os-lib/sfd && echo {amigaos,morphos,3rd-morphos,3rd}`
+     PACKAGES=`cd ${prefix}/os-lib/sfd && echo {morphos,3rd-morphos,3rd}`
      CC="${target}-gcc -Os -fomit-frame-pointer"
      AS="${target}-as"
      AR="${target}-ar"

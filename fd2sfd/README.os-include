@@ -26,7 +26,7 @@ directories are processed.
 * For the Amithlon compiler, the amigaos, amithlon-3rd and 3rd
 directories are processed.
 
-* For the MorphOS compiler, the amigaos, morphos, morphos-3rd and 3rd
+* For the MorphOS compiler, the morphos, 3rd-morphos and 3rd
 directories are processed.
 
 
