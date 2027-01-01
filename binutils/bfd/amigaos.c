@@ -1459,20 +1459,38 @@ amiga_write_object_contents (abfd)
 
     }/* of for sections */
 
-  /* Write out debug hunk, if requested */
-  if (amiga_data->IsLoadFile /*&& write_debug_hunk*/)
+  /* Only a.out input symbols can contribute to the GNU debug hunk.
+     In particular, strip can retain HUNK_SYMBOL without any a.out data.  */
+  if (amiga_data->IsLoadFile)
     {
       extern boolean
 	translate_to_native_sym_flags (bfd*, asymbol*, struct external_nlist*);
 
       /* We have to convert all the symbols in abfd to a.out style.... */
       struct external_nlist data;
-      int str_size, offset = 4;
+      int str_size = 4, offset = 4;
       int symbols = 0;
       asymbol *sym;
       asection *s;
 
-      if (abfd->symcount)
+#define CAN_WRITE_OUTSYM(sym) (sym!=NULL && sym->section && \
+				((sym->section->owner && \
+				 bfd_get_flavour (sym->section->owner) == \
+				 bfd_target_aout_flavour) || \
+				 bfd_asymbol_flavour(sym) == \
+				 bfd_target_aout_flavour))
+
+      for (i = 0; i < abfd->symcount; i++)
+	{
+	  sym = abfd->outsymbols[i];
+	  if (CAN_WRITE_OUTSYM (sym))
+	    {
+	      str_size += strlen(sym->name) + 1;
+	      symbols++;
+	    }
+	}
+
+      if (symbols != 0)
 	{
 	  /* Now, set the .text, .data and .bss fields in the tdata
 	     struct (because translate_to_native_sym_flags needs
@@ -1498,26 +1516,6 @@ amiga_write_object_contents (abfd)
 	    {
 	      fprintf(stderr,"Missing section, hunk not written\n");
 	      return true;
-	    }
-
-	  str_size=4; /* the first 4 bytes will be replaced with the length */
-
-#define CAN_WRITE_OUTSYM(sym) (sym!=NULL && sym->section && \
-				((sym->section->owner && \
-				 bfd_get_flavour (sym->section->owner) == \
-				 bfd_target_aout_flavour) || \
-				 bfd_asymbol_flavour(sym) == \
-				 bfd_target_aout_flavour))
-
-	  for (i = 0; i < abfd->symcount; i++) /* Translate every symbol */
-	    {
-	      sym = abfd->outsymbols[i];
-	      /* NULL entries have been written already.... */
-	      if (CAN_WRITE_OUTSYM (sym))
-	        {
-		  str_size += strlen(sym->name) + 1;
-		  symbols++;
-		}
 	    }
 
 	  /* Write out HUNK_DEBUG, size, 0413.... */
@@ -1585,7 +1583,7 @@ amiga_write_object_contents (abfd)
 	  n[0]=HUNK_END;
 	  if (!write_longs (n, 1, abfd))
 	    return false;
-	}/* Of if abfd->symcount */
+	}/* Of if symbols != 0 */
     }/* Of write out debug hunk */
 
   bfd_release (abfd, index_map);
@@ -2656,6 +2654,7 @@ read_raw_relocs (abfd, section, d_offset, count)
 	}
     }
 
+  return true;
 }
 
 
@@ -2848,37 +2847,14 @@ amiga_set_section_contents (abfd, section, location, offset, count)
 }/* Of section_set_contents */
 
 
-/* FIXME: Is this everything ? */
 static boolean
 amiga_set_arch_mach (abfd, arch, machine)
      bfd *abfd;
      enum bfd_architecture arch;
      unsigned long machine;
 {
-  bfd_default_set_arch_mach(abfd, arch, machine);
-
-  if (arch == bfd_arch_m68k)
-    {
-      switch (machine)
-	{
-	case 68000:
-	case 68008:
-	case 68010:
-	case 68020:
-	case 68030:
-	case 68040:
-	case 68070:
-	case 0:
-	  return true;
-	default:
-	  return false;
-	}
-    }
-  else if (arch == bfd_arch_powerpc)
-    {
-      return true;
-    }
-  return false;
+  return (arch == bfd_arch_m68k || arch == bfd_arch_powerpc)
+    && bfd_default_set_arch_mach (abfd, arch, machine);
 }
 
 static int

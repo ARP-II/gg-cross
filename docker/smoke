@@ -53,6 +53,20 @@ for target in m68k-amigaos ppc-morphos i686be-amithlon; do
     "$target-objdump" -f test.o | grep -F "file format $format"
     "$target-gcc" "${flags[@]}" test.o -o test
     file test
+    if [[ $target == m68k-amigaos && $mode != --headers ]]; then
+        # GG strip should remove only the trailing a.out debug hunk.
+        cp test unstripped
+        "$target-objdump" -r test >before
+        grep -q ' reloc32 ' before
+        "$target-strip" test
+        "$target-objdump" -r test >after
+        cmp before after
+        size=$(stat -c %s test)
+        test "$size" -lt "$(stat -c %s unstripped)"
+        cmp -n "$size" unstripped test
+        # The first removed word must be HUNK_DEBUG (1009).
+        test "$(od -An -tx1 -j "$size" -N4 unstripped | tr -d ' ')" = 000003f1
+    fi
     "$target-ar" t "/opt/gg/$target/lib/libamigastubs.a" >members
     grep -Eq '^_?FindTask\.o$' members
     if [[ $target == ppc-morphos ]]; then
