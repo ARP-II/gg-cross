@@ -4,14 +4,12 @@ set -euo pipefail
 export PATH="/opt/gg/bin:$PATH"
 export LC_ALL=C
 export CFLAGS="-O2 -std=gnu89 -fcommon"
-# These config.sub versions predate aarch64; the host tools use native cc.
-opts=(--build=alpha-unknown-linux-gnu --host=alpha-unknown-linux-gnu --prefix=/opt/gg)
 
 for package; do
     cd "/src/$package"
     case $package in
         texinfo)
-            ./configure "${opts[@]}" --disable-nls --enable-amigaguide
+            ./configure --prefix=/opt/gg --disable-nls --enable-amigaguide
             make -j"$JOBS"
             make install
             ;;
@@ -20,10 +18,10 @@ for package; do
             if [[ $package == libtool ]]; then
                 # The nested Autoconf 2.13 script can't parse assignments
                 # forwarded by its parent's newer configure script.
-                ./configure "${opts[@]}" --no-recursion
-                (cd libltdl && ./configure "${opts[@]}" --enable-ltdl-install)
+                ./configure --prefix=/opt/gg --no-recursion
+                (cd libltdl && ./configure --prefix=/opt/gg --enable-ltdl-install)
             else
-                ./configure "${opts[@]}"
+                ./configure --prefix=/opt/gg
             fi
             # The RPMs ship Info and man pages, not their rendered variants.
             build_args=(DVIS= PS_DEPS= HTML_DEPS= GUIDE_DEPS= man_HTML=)
@@ -43,7 +41,7 @@ for package; do
             make -f Makefile.cross install INSTALL_PROGRAM=install
             ;;
         fd2sfd)
-            ./configure "${opts[@]}"
+            ./configure --prefix=/opt/gg
             make install INSTALL_PROGRAM=install
             # The original helper already uses Bash functions and brace expansion.
             sed -i '1c#!/bin/bash' /opt/gg/bin/gg-fix-includes

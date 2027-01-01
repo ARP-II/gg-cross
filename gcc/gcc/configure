@@ -6230,6 +6230,15 @@ for machine in $build $host $target; do
 	a29k-*-*)			# Default a29k environment.
 		use_collect2=yes
 		;;
+	aarch64-*-linux-gnu* | x86_64-*-linux-gnu*)
+		# Build and host only.  Reuse the little-endian LP64 host definitions.
+		if test x$pass2done = xyes; then
+			echo "Configuration $machine not supported" 1>&2
+			exit 1
+		fi
+		xm_file=alpha/xm-alpha.h
+		xmake_file=none
+		;;
 	alpha-*-interix)
 		tm_file="${tm_file} alpha/alpha32.h interix.h alpha/alpha-interix.h"
 

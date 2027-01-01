@@ -6,7 +6,8 @@ sysroot=/opt/gg/$target
 export PATH="/opt/gg/bin:$PATH"
 # Do not link against an existing ixemul or libnix just to probe the compiler.
 export LDFLAGS="-nostdlib -r"
-opts=(--build=alpha-unknown-linux-gnu --host="$target" --prefix=/opt/gg
+build=$(sh /src/libnix/config.guess)
+opts=(--build="$build" --host="$target" --prefix=/opt/gg
       --libdir="$sysroot/lib" --includedir="$sysroot/include")
 
 cd /src/libnix

@@ -19,6 +19,7 @@ HOST_U_64BIT_TYPE=
 
 case "${host}" in
 
+aarch64-*-linux-gnu* | x86_64-*-linux-gnu* | \
 alpha*-*-*)		host64=true; HOST_64BIT_TYPE=long ;;
 
 hppa*-*-hpux*)		HDEFINES=-DHOST_HPPAHPUX ;;
