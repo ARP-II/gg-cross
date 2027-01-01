@@ -19,7 +19,7 @@ build-docker:
 test-docker: build-docker
 	docker run --rm $(PLATFORM) $(GG_IMAGE) gg-smoke --without-sdk
 	docker build $(PLATFORM) --build-arg GG_IMAGE=$(GG_IMAGE) \
-	    -t $(AHI_IMAGE) "$(AHI_DIR)/.devcontainer"
+	    -t $(AHI_IMAGE) -f "$(AHI_DIR)/.devcontainer/Dockerfile" "$(AHI_DIR)"
 	docker run --rm $(PLATFORM) --mount "type=bind,source=$(AHI_DIR),target=/ahi,readonly" \
 	    -w /ahi $(AHI_IMAGE) bash .devcontainer/check-build.sh
 
